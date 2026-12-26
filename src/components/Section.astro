@@ -1,0 +1,24 @@
+---
+// Schematic bridge cross-sections: decked girders (the top flange is the deck)
+// or I-girders under a cast-in-place deck.
+interface Props { type: 'decked' | 'igirder' }
+const { type } = Astro.props;
+const decked = type === 'decked';
+const xs = decked ? [90, 230, 370, 510] : [96, 236, 376, 516];
+const g = decked
+  ? 'M-68 0H68V16L14 30L9 40V108L30 122V140H-30V122L-9 108V40L-14 30L-68 16Z'
+  : 'M-32 0H32V12L9 24V100L28 114V136H-28V114L-9 100V24L-32 12Z';
+---
+<svg class="section" viewBox="0 0 612 250" role="img" aria-label={decked ? 'Schematic cross-section of four decked girders whose wide top flanges form the bridge deck' : 'Schematic cross-section of four I-girders under a cast-in-place concrete deck'}>
+  <rect x="0" y="0" width="612" height="250" fill="#d3e0d0" />
+  {!decked && <path d="M20 50H592V72H20Z" fill="#cdbb9c" />}
+  {xs.map((x) => (
+    <g transform={`translate(${x} ${decked ? 56 : 72})`}>
+      <path d={g} fill="#fbf3e1" stroke="#12372a" stroke-width="2.5" stroke-linejoin="round" />
+      {[-18, -9, 0, 9, 18].map((sx) => [decked ? 126 : 121, decked ? 134 : 129].map((sy) => <circle cx={sx} cy={sy} r="2.6" fill="#12372a" />))}
+    </g>
+  ))}
+  {!decked && <path d="M20 50H592V72H20Z" fill="none" stroke="#12372a" stroke-width="2.5" />}
+  <path d={decked ? 'M22 56V34H36V56M576 56V34H562V56' : 'M20 50V28H34V50M592 50V28H578V50'} fill="#cdbb9c" stroke="#12372a" stroke-width="2.5" />
+</svg>
+<style>.section { display: block; width: 100%; height: 100%; }</style>

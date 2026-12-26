@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ContactBand from '../components/ContactBand.astro';
+const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order);
+const groups = ['Core research team', 'Student researchers'] as const;
+---
+<Base title="People" description="The core research team and student researchers of Eco-Structure Design.">
+  <div class="pagehead"><div class="wrap"><h1>People</h1><p class="lead">Researchers, teachers and students working together on better structures.</p></div></div>
+  {groups.map((g) => (
+    <section class="band"><div class="wrap">
+      <h2>{g}</h2>
+      <ul>{people.filter((p) => p.data.group === g).map(({ data: p }) => (
+        <li>
+          <Image src={p.photo} alt={`Portrait of ${p.name}`} widths={[300, 600]} sizes="(max-width: 560px) 44vw, 290px" width={600} height={600} />
+          <h3>{p.name}</h3>
+          {p.note && <p class="soft">{p.note}</p>}
+          {p.links.length > 0 && <p class="links">{p.links.map((l) => <a href={l.url} aria-label={`${p.name}: ${l.label}`}>{l.label}</a>)}</p>}
+        </li>))}
+      </ul>
+    </div></section>
+  ))}
+  <ContactBand />
+</Base>
+<style>
+  section + section { padding-top: 0; }
+  h2 { margin-bottom: 32px; }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
+  ul :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--mist); }
+  h3 { margin: 16px 0 4px; }
+  li p { font-size: 16px; margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .links a { padding: 5px 0; }
+  @media (max-width: 960px) { ul { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { ul { grid-template-columns: 1fr 1fr; gap: 28px 16px; } }
+</style>

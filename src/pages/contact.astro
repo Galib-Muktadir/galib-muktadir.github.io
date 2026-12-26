@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site, url, mailto } from '../lib/site';
+const lead = (await getEntry('people', 'galib-muktadir'))!.data;
+const reasons = [
+  ['Research and industry partners', 'Tell us about the structure, the question and your timeline.', 'Partnership enquiry'],
+  ['Students and researchers', 'Send your CV and the topic you would like to work on.', 'Joining the research group'],
+  ['Talks and general questions', 'Ask about our recorded sessions, or anything else on this site.', 'General question'],
+];
+---
+<Base title="Contact" description="Contact Dr. Galib Muktadir at Eco-Structure Design.">
+  <div class="pagehead"><div class="wrap"><h1>Contact us</h1><p class="lead">For research, collaboration or anything about our work, write to us directly.</p></div></div>
+  <section class="band"><div class="wrap card">
+    <Image src={lead.photo} alt={`Portrait of ${lead.name}`} width={600} height={600} />
+    <div>
+      <h2>{site.contactName}</h2>
+      <p class="mail"><a href={mailto('Eco-Structure Design')}>{site.email}</a></p>
+      <div class="row"><a class="btn" href={mailto('Eco-Structure Design')}>Write an email</a><button class="btn line" type="button" data-copy={site.email}>Copy address</button></div>
+      <p class="li"><a href={lead.links[0].url}>{lead.links[0].label}</a></p>
+    </div>
+  </div></section>
+  <section class="band mist"><div class="wrap">
+    <h2>What to include</h2>
+    <ul>{reasons.map(([t, d, s]) => <li><h3>{t}</h3><p>{d}</p><a href={mailto(s)}>Email us about this</a></li>)}</ul>
+    <p class="soft">Looking for a thesis? Start with the <a href={url('/open-topics')}>open topics</a>.</p>
+  </div></section>
+</Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select the address to copy it'; }
+      setTimeout(() => (b.textContent = 'Copy address'), 2500);
+    }),
+  );
+</script>
+<style>
+  .card { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
+  .card :global(img) { border-radius: 8px; width: 100%; }
+  .mail { font: 600 clamp(20px, 2.6vw, 34px)/1.2 var(--head); margin: 14px 0 26px; overflow-wrap: anywhere; }
+  .li { margin-top: 22px; }
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 32px 0; }
+  li { border-top: 5px solid var(--sun); padding-top: 18px; }
+  li p { margin: 8px 0 12px; }
+  @media (max-width: 760px) { .card, ul { grid-template-columns: 1fr; } .card :global(img) { max-width: 240px; } }
+</style>

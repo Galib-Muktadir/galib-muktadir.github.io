@@ -1,0 +1,56 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { url } from '../../lib/site';
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({ params: { id: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
+}
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const team = await getEntries(p.team);
+---
+<Base title={p.title} description={p.summary}>
+  <div class="pagehead"><div class="wrap"><a href={url('/ongoing-work')}>All research</a><h1>{p.title}</h1><p class="lead">{p.summary}</p></div></div>
+  <article class="band">
+    <div class="wrap grid">
+      <div class="body">
+        <Content />
+        <figure>
+          <Image src={p.image} alt={p.imageAlt} widths={[600, 990, 1280]} sizes="(max-width: 900px) 90vw, 760px" />
+          <figcaption class="soft">{p.imageCaption}</figcaption>
+        </figure>
+      </div>
+      <aside>
+        {p.drawing && <div class="draw"><Section type={p.drawing} /></div>}
+        <h2>Where</h2><p>{p.place}<br />{p.setting}</p>
+        <h2>Who</h2>
+        <ul>{team.map((m) => <li><Image src={m.data.photo} alt="" width={56} height={56} densities={[1, 2]} />{m.data.name}</li>)}</ul>
+        <p class="soft">{p.teamNote}</p>
+      </aside>
+    </div>
+  </article>
+  <a class="next dark" href={url(`/ongoing-work/${next.id}`)}><span class="wrap"><span class="soft">Next project</span><strong>{next.data.title}</strong></span></a>
+  <ContactBand />
+</Base>
+<style>
+  h1 { font-size: clamp(34px, 4.4vw, 60px); margin-top: 14px; max-width: 20em; }
+  .grid { display: grid; grid-template-columns: minmax(0, 760px) minmax(240px, 340px); justify-content: space-between; gap: 48px; }
+  .body { font-size: 19px; }
+  figure { margin: 40px 0 0; }
+  figure :global(img) { border-radius: 8px; width: 100%; }
+  figcaption { margin-top: 10px; font-size: 16px; }
+  aside h2 { font-size: 22px; margin: 26px 0 8px; }
+  .draw { border-radius: 8px; overflow: hidden; }
+  aside li { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-weight: 600; }
+  aside li :global(img) { border-radius: 50%; width: 56px; height: 56px; object-fit: cover; }
+  .next { display: block; padding: 40px var(--gut); text-decoration: none; }
+  .next .wrap { display: grid; }
+  .next strong { font: 600 clamp(22px, 2.6vw, 34px)/1.15 var(--head); }
+  .next:hover strong { text-decoration: underline; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

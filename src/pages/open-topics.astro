@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { mailto, site } from '../lib/site';
+const topics = await Promise.all(
+  (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order).map(async (t) => ({ id: t.id, ...t.data, Content: (await render(t)).Content })),
+);
+const levels = ['All levels', 'Undergraduate', 'Postgraduate'];
+---
+<Base title="Open topics" description="Open research topics in bridge engineering for undergraduate and postgraduate theses, each with a plan, duration and full proposal.">
+  <div class="pagehead"><div class="wrap"><h1>Open topics for future research</h1><p class="lead">Open a topic to read the problem, the plan and the full proposal. To join, email {site.contactName} with your CV and the topic you would like to work on.</p></div></div>
+  <section class="band">
+    <div class="wrap">
+      <div class="filter" role="group" aria-label="Filter by level">
+        {levels.map((l, i) => <button type="button" data-level={i ? l : ''} aria-pressed={i ? 'false' : 'true'}>{l}</button>)}
+        <span class="soft" aria-live="polite" data-count>{topics.length} topics</span>
+      </div>
+      {topics.map((t) => (
+        <details id={t.id} data-levels={t.levels.join(' ')}>
+          <summary><h2>{t.title}</h2><span class="lv">{t.levels.join(' or ').replace('or P', 'or p')}</span></summary>
+          <div class="body">
+            <div><t.Content /></div>
+            <dl>
+              <dt>Duration</dt><dd>{t.duration}</dd>
+              <dt>{t.contacts.length > 1 ? 'Resource persons' : 'Resource person'}</dt><dd>{t.contacts.join(', ')}</dd>
+            </dl>
+            <div class="row"><a class="btn" href={t.proposal}>Read the full proposal</a><a class="btn line" href={mailto(`Research topic: ${t.title}`)}>Email about this topic</a></div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+  <section class="band dark">
+    <div class="wrap join">
+      <h2>How to join</h2>
+      <div><p class="lead">Interested in one of these topics? Email {site.contactName} at <a href={mailto('Joining Eco-Structure Design')}>{site.email}</a> with your CV and the topic you would like to work on.</p></div>
+    </div>
+  </section>
+</Base>
+<script>
+  const rows = [...document.querySelectorAll<HTMLDetailsElement>('details[data-levels]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-level]')];
+  const count = document.querySelector('[data-count]');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      rows.forEach((r) => (r.hidden = !r.dataset.levels!.includes(b.dataset.level!)));
+      const n = rows.filter((r) => !r.hidden).length;
+      if (count) count.textContent = `${n} topics`;
+    }),
+  );
+  const openLinked = () => {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el instanceof HTMLDetailsElement) { el.open = true; el.scrollIntoView(); }
+  };
+  addEventListener('hashchange', openLinked);
+  openLinked();
+</script>
+<style>
+  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 28px; }
+  .filter button { min-height: 46px; padding: 8px 18px; border-radius: 6px; border: 2px solid var(--line); background: #fff; font-weight: 600; }
+  .filter button:hover { border-color: var(--green); }
+  .filter button[aria-pressed='true'] { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .filter span { margin-left: 10px; }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { display: grid; grid-template-columns: 1fr 230px 28px; gap: 8px 28px; align-items: center; padding: 24px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; width: 13px; height: 13px; border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s; justify-self: center; }
+  [open] > summary::after { transform: rotate(225deg); }
+  summary h2 { font-size: clamp(21px, 2.1vw, 28px); line-height: 1.18; }
+  summary:hover h2 { color: var(--green); }
+  .lv { color: var(--soft); font-size: 16px; }
+  .body { padding: 4px 0 44px; max-width: 820px; }
+  dl { margin: 26px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; background: var(--mist); border-radius: 8px; padding: 18px 22px; }
+  dt { font-weight: 600; } dd { margin: 0; }
+  .join { display: grid; grid-template-columns: 5fr 8fr; gap: 20px 48px; }
+  .join a { overflow-wrap: anywhere; }
+  @media (max-width: 820px) { summary { grid-template-columns: 1fr 24px; } .lv { grid-row: 2; } dl, .join { grid-template-columns: 1fr; } dl { gap: 2px; } dd { margin-bottom: 10px; } }
+</style>

@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Video from '../../components/Video.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { url } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await getCollection('talks')).map((t) => ({ params: { id: t.id }, props: { t: t.data } }));
+}
+const { t } = Astro.props;
+---
+<Base title={t.title} description={t.summary}>
+  <div class="pagehead"><div class="wrap"><a href={url('/talks')}>All talks</a><h1>{t.title}</h1><p class="lead">{t.summary}</p></div></div>
+  <div class="band"><div class="wrap">
+    {t.sections.map((s) => { const long = s.videos.some((v) => v.description); return (
+      <section>
+        <h2 class:list={{ sr: long }}>{s.title}</h2>
+        <div class:list={['vids', { long }]}>
+          {s.videos.map((v) => long
+            ? <article><Video title={v.title} label={v.title} youtube={v.youtube} /><div><h3>{v.title}</h3>{v.speaker && <p class="sp">{v.speaker}</p>}<p>{v.description}</p></div></article>
+            : <Video title={v.title} label={`${s.title}, ${v.title}`} youtube={v.youtube} />)}
+        </div>
+      </section>); })}
+    {t.note && <p class="lead">{t.note}</p>}
+  </div></div>
+  <ContactBand />
+</Base>
+<style>
+  h1 { margin-top: 14px; }
+  section { margin-bottom: 56px; }
+  section h2:not(.sr) { font-size: clamp(25px, 2.6vw, 36px); margin-bottom: 20px; }
+  .vids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .long { grid-template-columns: 1fr; gap: 56px; }
+  article { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 44px; align-items: start; }
+  .sp { font-weight: 600; margin: 8px 0 12px; }
+  @media (max-width: 860px) { .vids { grid-template-columns: 1fr 1fr; } .long, article { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .vids { grid-template-columns: 1fr; } }
+</style>

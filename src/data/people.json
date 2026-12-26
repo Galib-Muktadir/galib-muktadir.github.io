@@ -1,0 +1,225 @@
+[
+  {
+    "id": "galib-muktadir",
+    "order": 1,
+    "name": "Dr. Galib Muktadir",
+    "group": "Core research team",
+    "photo": "../assets/people/galib-muktadir.jpg",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/galibmuktadir/"
+      }
+    ]
+  },
+  {
+    "id": "debasish-sen",
+    "order": 2,
+    "name": "Dr. Debasish Sen",
+    "group": "Core research team",
+    "photo": "../assets/people/debasish-sen.jpg",
+    "links": [
+      {
+        "label": "AUST profile",
+        "url": "https://aust.edu/ce/faculty_member/dr_debasish_sen"
+      },
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.co.jp/citations?user=yoSKNvcAAAAJ&hl=en"
+      },
+      {
+        "label": "ResearchGate",
+        "url": "https://www.researchgate.net/profile/Debasish-Sen"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/debasish-sen-338a78a9/"
+      }
+    ]
+  },
+  {
+    "id": "yasin",
+    "order": 3,
+    "name": "Md. Yasin",
+    "group": "Core research team",
+    "photo": "../assets/people/yasin.jpg",
+    "links": []
+  },
+  {
+    "id": "wakil-ahmed",
+    "order": 4,
+    "name": "Wakil Ahmed",
+    "group": "Core research team",
+    "photo": "../assets/people/wakil-ahmed.jpg",
+    "links": [
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/wakil.ahmed.353"
+      },
+      {
+        "label": "AUST profile",
+        "url": "https://aust.edu/ce/faculty_member/mr_wakil_ahmed"
+      }
+    ]
+  },
+  {
+    "id": "khan-abid-ahsan",
+    "order": 5,
+    "name": "Khan Abid Ahsan",
+    "group": "Core research team",
+    "photo": "../assets/people/khan-abid-ahsan.jpg",
+    "links": [
+      {
+        "label": "AUST profile",
+        "url": "https://www.aust.edu/ce/faculty_member/mr_khan_abid_ahsan"
+      },
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.com/citations?user=bZRgwpcAAAAJ&hl=en"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/khan-abid-ahsan-93b16335b"
+      },
+      {
+        "label": "ResearchGate",
+        "url": "https://www.researchgate.net/profile/Khan-Ahsan"
+      }
+    ]
+  },
+  {
+    "id": "syed-uz-zaman",
+    "order": 6,
+    "name": "Md. Syed-Uz-Zaman",
+    "group": "Core research team",
+    "photo": "../assets/people/syed-uz-zaman.jpg",
+    "links": []
+  },
+  {
+    "id": "razesh-kanti-sarkar",
+    "order": 7,
+    "name": "Razesh Kanti Sarkar",
+    "group": "Core research team",
+    "photo": "../assets/people/razesh-kanti-sarkar.jpg",
+    "links": []
+  },
+  {
+    "id": "nahid-hossain",
+    "order": 8,
+    "name": "Md. Nahid Hossain",
+    "group": "Core research team",
+    "photo": "../assets/people/nahid-hossain.jpg",
+    "links": []
+  },
+  {
+    "id": "raisul-islam-shuvo",
+    "order": 9,
+    "name": "Raisul Islam Shuvo",
+    "group": "Core research team",
+    "photo": "../assets/people/raisul-islam-shuvo.jpg",
+    "links": [
+      {
+        "label": "AUST profile",
+        "url": "https://www.aust.edu/ce/faculty_member/mr_raisul_islam_shuvo"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/royal.shuvo1/"
+      },
+      {
+        "label": "Email",
+        "url": "mailto:raisul.ce@aust.edu"
+      }
+    ]
+  },
+  {
+    "id": "jarin-tasnim-heia",
+    "order": 10,
+    "name": "Jarin Tasnim Heia",
+    "group": "Core research team",
+    "photo": "../assets/people/jarin-tasnim-heia.jpg",
+    "links": [
+      {
+        "label": "EWU profile",
+        "url": "https://fse.ewubd.edu/civil-engineering/faculty-view/jarin.heia"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/jarin-heia-9068932a5/"
+      },
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.com/citations?hl=en&view_op=list_works&user=Xd29D5kAAAAJ"
+      }
+    ]
+  },
+  {
+    "id": "nurul-absar",
+    "order": 11,
+    "name": "Md. Nurul Absar",
+    "group": "Core research team",
+    "photo": "../assets/people/nurul-absar.jpg",
+    "links": [
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.com/citations?user=K9kRLLAAAAAJ&hl=en"
+      },
+      {
+        "label": "ResearchGate",
+        "url": "https://www.researchgate.net/profile/Md-Absar-2"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/md-nurul-absar-621b59203/"
+      },
+      {
+        "label": "Website",
+        "url": "https://sites.google.com/view/absarbd/home"
+      }
+    ]
+  },
+  {
+    "id": "tanvir-ahmed-khan",
+    "order": 12,
+    "name": "Tanvir Ahmed Khan",
+    "group": "Student researchers",
+    "photo": "../assets/people/tanvir-ahmed-khan.jpg",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/tanvir-ahmed-khan-ce"
+      },
+      {
+        "label": "Google Scholar",
+        "url": "https://scholar.google.com/citations?hl=en&user=rpI_cEEAAAAJ"
+      }
+    ]
+  },
+  {
+    "id": "abu-tamjid-ahmed",
+    "order": 13,
+    "name": "Abu Tamjid Ahmed",
+    "group": "Student researchers",
+    "note": "Fall 21 Batch, AUST",
+    "photo": "../assets/people/abu-tamjid-ahmed.jpg",
+    "links": []
+  },
+  {
+    "id": "asif-mahamud",
+    "order": 14,
+    "name": "Asif Mahamud",
+    "group": "Student researchers",
+    "note": "Fall 21 Batch, AUST",
+    "photo": "../assets/people/asif-mahamud.jpg",
+    "links": []
+  },
+  {
+    "id": "ruhul-amin",
+    "order": 15,
+    "name": "Md. Ruhul Amin",
+    "group": "Student researchers",
+    "note": "Fall 21 Batch, AUST",
+    "photo": "../assets/people/ruhul-amin.jpg",
+    "links": []
+  }
+]

@@ -1,0 +1,276 @@
+[
+  {
+    "id": "prestressed-concrete",
+    "order": 1,
+    "title": "Prestressed concrete",
+    "kind": "Course",
+    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, and stresses at service. Each module has short classes, one full lecture and an animation.",
+    "note": "More modules will follow.",
+    "sections": [
+      {
+        "title": "Module 1: Concept of prestressing",
+        "videos": [
+          {
+            "title": "Class 1: Why prestress",
+            "youtube": "uU54uacFKUw"
+          },
+          {
+            "title": "Class 2: Three ways to see prestress",
+            "youtube": "_zBZF09TB7Y"
+          },
+          {
+            "title": "Class 3: From idea to structure",
+            "youtube": "8OEveUNxREc"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "Bg_Vs8PkyZ8"
+          },
+          {
+            "title": "Animation",
+            "youtube": "FajhuFeBX4o"
+          }
+        ]
+      },
+      {
+        "title": "Module 2: Materials and systems",
+        "videos": [
+          {
+            "title": "Class 1: Concrete",
+            "youtube": "-p9YImsGCHY"
+          },
+          {
+            "title": "Class 2: Prestressing steel",
+            "youtube": "X66OAoHbDDw"
+          },
+          {
+            "title": "Class 3: Prestressing systems and wrap-up",
+            "youtube": "EGhFmtxP1lQ"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "BE1ftkfNQGc"
+          },
+          {
+            "title": "Animation",
+            "youtube": "8LQcBxJPVzU"
+          }
+        ]
+      },
+      {
+        "title": "Module 3: Stresses at service",
+        "videos": [
+          {
+            "title": "Class 1: Stress limits",
+            "youtube": "nQ1thJ_fncQ"
+          },
+          {
+            "title": "Class 2: Section properties and the kern",
+            "youtube": "Dy8tVl6MIco"
+          },
+          {
+            "title": "Class 3: Checking along the span",
+            "youtube": "nin-41m34es"
+          },
+          {
+            "title": "Class 4: Cracking, class and review",
+            "youtube": "G70I0id2APQ"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "E_NmSYcQUOE"
+          },
+          {
+            "title": "Animation",
+            "youtube": "lFxTmyOjIRM"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ai-in-research-and-publication",
+    "order": 2,
+    "title": "AI in research and publication",
+    "kind": "Tool guides",
+    "summary": "Applying AI tools in research and publication, with a talk and an animation for each of seven tools.",
+    "sections": [
+      {
+        "title": "Applying AI tools in research and publication",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "5wZQ79k-Qgg"
+          },
+          {
+            "title": "Animation",
+            "youtube": "URf48pbrLoY"
+          }
+        ]
+      },
+      {
+        "title": "ChatGPT",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "_4rQ8pUscws"
+          },
+          {
+            "title": "Animation",
+            "youtube": "GmVsT7HUwdc"
+          }
+        ]
+      },
+      {
+        "title": "Gemini",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "RhNWPNjK6Y8"
+          },
+          {
+            "title": "Animation",
+            "youtube": "Lr0BYAiDaWg"
+          }
+        ]
+      },
+      {
+        "title": "Gemini Notebook",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "J3n3Ao5tq2U"
+          },
+          {
+            "title": "Animation",
+            "youtube": "hm8R-3KnpbY"
+          }
+        ]
+      },
+      {
+        "title": "Claude and Claude Code",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "vhfCHrSJv8E"
+          },
+          {
+            "title": "Animation",
+            "youtube": "CFKLtvUYIcI"
+          }
+        ]
+      },
+      {
+        "title": "Consensus",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "VLm98VZrMZo"
+          },
+          {
+            "title": "Animation",
+            "youtube": "yhaf27iiANA"
+          }
+        ]
+      },
+      {
+        "title": "Scite",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "C0Mym7BuQlM"
+          },
+          {
+            "title": "Animation",
+            "youtube": "FvnUCNolFrs"
+          }
+        ]
+      },
+      {
+        "title": "Elicit",
+        "videos": [
+          {
+            "title": "Talk",
+            "youtube": "o6ZgLjTueVE"
+          },
+          {
+            "title": "Animation",
+            "youtube": "fx0dIZuFasY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "research-fundamentals",
+    "order": 3,
+    "title": "Research fundamentals",
+    "kind": "Two-part talk",
+    "summary": "How to define a research problem, then how to plan, justify and write it up, with structural engineering examples.",
+    "sections": [
+      {
+        "title": "Recorded sessions",
+        "videos": [
+          {
+            "title": "Part 1: Problem statement, research gap and research question",
+            "youtube": "cba9Oo1scI0",
+            "speaker": "Tanvir Ahmed Khan",
+            "description": "As the first installment of a two-part series, this video offers a foundational guide to launching a research project, structured around a clear three-step \"research funnel\"—moving from broad real-world issues to precise, measurable inquiries. Presented by Tanvir Ahmed Khan, the lecture breaks down how to formulate a robust problem statement by distinguishing genuine knowledge gaps from routine inquiries, how to identify meaningful research gaps through the \"So What?\" test, and how to craft multi-variable research questions tailored for quantitative and qualitative studies. Illustrated with practical structural engineering case studies—such as bridge deterioration and concrete performance—this overview provides early-career researchers and graduate students with a step-by-step roadmap for defining, justifying, and structuring their research proposals."
+          },
+          {
+            "title": "Part 2: Methodology, literature review, proposal and more",
+            "youtube": "tdGUah_Bx_E",
+            "speaker": "Tanvir Ahmed Khan",
+            "description": "Serving as the second and final installment of the series, this video focuses on execution and framing by breaking down four core components of advanced academic research: methodology, literature review, research proposal, and thesis statement. Presented by Tanvir Ahmed Khan, the lecture explains how to select and justify appropriate methodological designs (quantitative, qualitative, or mixed-methods), use literature reviews to critically situate research within existing scholarly gaps, and structure persuasive research proposals that demonstrate project feasibility. Concluding with a detailed guide to crafting bold, multi-dimensional thesis statements, the video uses structural engineering applications—such as fiber-optic SHM sensors, traffic load modeling, and SMA seismic retrofitting—to show early-career researchers how to translate technical data into a cohesive, defensible academic framework."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lca-for-structures",
+    "order": 4,
+    "title": "LCA for structures",
+    "kind": "Two-part talk",
+    "summary": "Sustainable structural design: using life-cycle assessment to drive greener decisions in engineering.",
+    "sections": [
+      {
+        "title": "Recorded sessions",
+        "videos": [
+          {
+            "title": "Using LCA to drive greener decisions in engineering, part 1",
+            "youtube": "yNVM1EJZJMU",
+            "speaker": "Wakil Ahmed",
+            "description": "This recorded session by Wakil Ahmed presents the principles of sustainable structural design with a focus on the application of Life Cycle Assessment (LCA) as a decision-making framework. It provides an overview of carbon footprint considerations and the environmental impacts associated with construction materials and processes, along with strategies for reducing these impacts through efficient design and resource optimization. The session aims to promote a comprehensive understanding of integrating sustainability into modern structural engineering practice."
+          },
+          {
+            "title": "Using LCA to drive greener decisions in engineering, part 2",
+            "youtube": "ernc7piPfr4",
+            "speaker": "Jarin Tasnim Heia",
+            "description": "This recorded session by Jarin Tasnim presents a comprehensive educational overview of life cycle assessment (LCA) as a crucial tool for sustainable structural design in engineering. It covers fundamental LCA principles, system boundaries, and the integration of background versus foreground databases. Additionally, the detailed presentation explores life cycle impact assessment methods like ReCiPe, database regionalization, and practical case studies comparing alternative construction materials such as concrete mixes and structural framing systems."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "microplastics-in-built-environment",
+    "order": 5,
+    "title": "Microplastics in the built environment",
+    "kind": "Talk",
+    "summary": "Where microplastics in construction come from, and what structural engineers can do to prevent and control them.",
+    "sections": [
+      {
+        "title": "Recorded session",
+        "videos": [
+          {
+            "title": "The role of structural engineers in prevention and control",
+            "youtube": "NStTPFauBJ0",
+            "speaker": "Md. Nurul Absar",
+            "description": "This recorded session by Md. Nurul Absar explores microplastic pollution in the built environment and explains why structural engineers have an important role in prevention and control. It introduces the definition, types, sources, shapes, polymers, environmental pathways and identification methods of microplastics. Drawing on research from municipal landfills in Bangladesh, it shows how particles move through soil, water, sediment, leachate and groundwater. The lecture then examines polymer-containing construction materials, including coatings, pipes, geotextiles, insulation, road markings and fibre-reinforced concrete. Practical examples demonstrate how material selection, durability design, crack control, maintenance, runoff management and responsible demolition can reduce releases at source."
+          }
+        ]
+      }
+    ]
+  }
+]

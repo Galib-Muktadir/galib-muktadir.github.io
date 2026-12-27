@@ -52,6 +52,7 @@ const talks = defineCollection({
     title: z.string(),
     kind: z.string(),
     summary: z.string(),
+    playlist: z.string().optional(),
     note: z.string().optional(),
     sections: z.array(
       z.object({

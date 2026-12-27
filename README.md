@@ -42,3 +42,12 @@ A push to `main` runs `.github/workflows/deploy.yml`, which publishes to GitHub 
 Until the site is served from `www.ecostructuredesign.com`, its pages ask search engines not to index them.
 
 Page addresses match the previous site (`/ongoing-work`, `/open-topics`, `/people`, `/talks/...`), so existing links keep working.
+
+### Custom domain
+
+1. In the repository settings, set **Pages > Custom domain** to `www.ecostructuredesign.com`.
+2. Run the deploy workflow again, so that links are built for the domain and search engines may index it.
+3. In the domain's DNS settings, point the `www` CNAME record to `galib-muktadir.github.io`. The previous value, for Google Sites, was `ghs.googlehosted.com`.
+4. When GitHub offers it, turn on **Pages > Enforce HTTPS**.
+
+The bare domain `ecostructuredesign.com` is forwarded to `www` by the domain registrar.

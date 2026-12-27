@@ -43,11 +43,15 @@ Until the site is served from `www.ecostructuredesign.com`, its pages ask search
 
 Page addresses match the previous site (`/ongoing-work`, `/open-topics`, `/people`, `/talks/...`), so existing links keep working.
 
-### Custom domain
+### Repository name and custom domain
 
-1. In the repository settings, set **Pages > Custom domain** to `www.ecostructuredesign.com`.
-2. Run the deploy workflow again, so that links are built for the domain and search engines may index it.
-3. In the domain's DNS settings, point the `www` CNAME record to `galib-muktadir.github.io`. The previous value, for Google Sites, was `ghs.googlehosted.com`.
-4. When GitHub offers it, turn on **Pages > Enforce HTTPS**.
+This repository is `Galib-Muktadir/galib-muktadir.github.io` (called `ecostructure-design` until 28 December 2026). GitHub treats a repository with this name as the account's main site and applies its custom domain to the account's other Pages sites, at `www.ecostructuredesign.com/<repository>/`. The BSDO site, `Galib-Muktadir/bsdo-demo`, is served that way at `/bsdo-demo/`.
 
-The bare domain `ecostructuredesign.com` is forwarded to `www` by the domain registrar.
+Please keep these as they are:
+
+- Do not rename this repository. The `/bsdo-demo/` address depends on its name.
+- Keep `www.ecostructuredesign.com` as the custom domain in **Pages** settings. The deploy workflow reads it from there, so no `CNAME` file is needed.
+- Do not create a page or folder called `bsdo-demo` here. It could conflict with the BSDO site's address.
+- Do not copy BSDO files into this repository. To link to that site, use `/bsdo-demo/`.
+
+The domain is registered at Squarespace. Its `www` CNAME record points to `galib-muktadir.github.io`, and `ecostructuredesign.com` without `www` is forwarded to `www`. If the custom domain is ever entered again, run the deploy workflow once afterwards.

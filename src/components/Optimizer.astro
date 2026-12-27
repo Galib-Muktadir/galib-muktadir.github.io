@@ -1,0 +1,101 @@
+---
+// Live demonstration of design optimization. All numbers come from src/scripts/optimizer.ts.
+---
+<section class="band dark opt" id="optimization">
+  <div class="wrap">
+    <div class="txt">
+      <h2>Watch a computer look for a leaner beam</h2>
+      <p class="lead">It starts with a heavy design, tries small changes, keeps the best and repeats. Every design it accepts resists the same bending as the solid beam behind it, at the same depth.</p>
+      <dl>
+        <div><dt>Designs tested</dt><dd data-tested>0</dd></div>
+        <div><dt>Less concrete than the solid beam</dt><dd data-saved>0%</dd></div>
+      </dl>
+      <button class="btn" type="button" data-run>Run it again</button>
+    </div>
+    <figure class="beam"><svg viewBox="-460 -40 920 1300" role="img" aria-label="Cross-section of the best beam found so far, drawn over the solid rectangular beam it replaces">
+      <rect x="-200" y="0" width="400" height="1200" fill="#2d5444" stroke="#7fa08c" stroke-width="5" stroke-dasharray="22 16" />
+      <path data-shape d="" fill="#efe3cc" />
+    </svg><figcaption>Best design so far, over the solid beam</figcaption></figure>
+    <figure class="plot"><canvas aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>strong enough <i class="no"></i>too weak</figcaption></figure>
+    <p class="note soft">A teaching example that checks bending only. Real girders must also satisfy shear, cracking, stability, prestress and construction limits, which is what our research frameworks are for.</p>
+  </div>
+</section>
+<script>
+  import { optimize, SOLID, type Generation, type Genes } from '../scripts/optimizer';
+  const root = document.querySelector<HTMLElement>('.opt');
+  if (root) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('canvas'), ctx = canvas.getContext('2d')!;
+    const shape = q<SVGPathElement>('[data-shape]'), tested = q('[data-tested]'), saved = q('[data-saved]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seed = 5, run: Generation[] = [], shown = 0, timer = 0;
+    const random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const outline = ([bt, tt, tw, bb, tb]: Genes) => {
+      const h = SOLID.h, a = bt / 2, w = tw / 2, b = bb / 2;
+      return `M${-a} 0H${a}V${tt}H${w}V${h - tb}H${b}V${h}H${-b}V${h - tb}H${-w}V${tt}H${-a}Z`;
+    };
+    const TOP = 1.3, BOTTOM = 0.45;
+    const draw = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio, 2);
+      canvas.width = w * r; canvas.height = h * r;
+      ctx.scale(r, r);
+      const left = 8, right = 14, x = (g: number) => left + 10 + (g / (run.length - 1)) * (w - left - right - 20);
+      const y = (v: number) => 8 + ((TOP - v) / (TOP - BOTTOM)) * (h - 16);
+      ctx.strokeStyle = '#7fa08c'; ctx.setLineDash([7, 6]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(left, y(1)); ctx.lineTo(w - right, y(1)); ctx.stroke(); ctx.setLineDash([]);
+      for (let g = 0; g <= shown; g++) for (const [i, d] of run[g].designs.entries()) {
+        const px = x(g) + ((i % 7) - 3) * 0.9, py = y(d.ratio);
+        if (py < 4 || py > h - 4) continue;
+        ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7);
+        if (d.ok) { ctx.fillStyle = '#a9cf76'; ctx.fill(); } else { ctx.strokeStyle = '#d58a62'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      }
+      ctx.strokeStyle = '#fdd835'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let g = 0; g <= shown; g++) ctx.lineTo(x(g), y(Math.min(run[g].best.ratio, TOP)));
+      ctx.stroke();
+      ctx.fillStyle = '#f3f7ee'; ctx.font = '600 15px Barlow, sans-serif';
+      ctx.textAlign = 'right'; ctx.fillText('Solid beam', w - right, y(1) - 9);
+      const best = run[shown].best;
+      shape.setAttribute('d', outline(best.genes));
+      tested.textContent = run[shown].tested.toLocaleString('en');
+      saved.textContent = `${Math.max(0, Math.round((1 - best.ratio) * 100))}%`;
+    };
+    const play = () => {
+      clearInterval(timer);
+      run = optimize(random);
+      shown = still ? run.length - 1 : 0;
+      draw();
+      if (!still) timer = window.setInterval(() => { shown++; draw(); if (shown >= run.length - 1) clearInterval(timer); }, 130);
+    };
+    q('[data-run]').addEventListener('click', play);
+    run = optimize(random); shown = run.length - 1;
+    new ResizeObserver(draw).observe(canvas);
+    seed = 5;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.45 });
+    io.observe(q('.beam'));
+  }
+</script>
+<style>
+  .wrap { display: grid; grid-template-columns: 6fr 3fr 5fr; gap: 28px clamp(24px, 3.4vw, 52px); align-items: end; }
+  .txt { align-self: center; }
+  .txt .lead { margin: 18px 0 26px; }
+  dl { display: flex; gap: 40px; margin: 0 0 28px; }
+  dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dt { color: #bdd0c0; font-size: 16px; line-height: 1.3; max-width: 11em; }
+  dd { margin: 0; font: 600 58px/1 var(--head); font-variant-numeric: tabular-nums; min-width: 2.3em; }
+  dd[data-saved] { color: var(--sun); }
+  figure { margin: 0; }
+  .beam svg { display: block; width: 100%; height: 400px; }
+  .plot canvas { display: block; width: 100%; height: 400px; }
+  figcaption { font-size: 16px; line-height: 1.45; min-height: 3em; margin-top: 12px; color: #d9e5d8; }
+  .beam figcaption { text-align: center; }
+  i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 6px 0 0; }
+  .ok { background: #a9cf76; } .no { border: 2px solid #d58a62; margin-left: 12px; }
+  .note { grid-column: 1 / -1; font-size: 16px; max-width: 82ch; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr 2fr; } .txt { grid-column: 1 / -1; } .beam svg, .plot canvas { height: 300px; } }
+  @media (max-width: 480px) { .beam svg, .plot canvas { height: 230px; } dl { gap: 24px; } dd { font-size: 48px; } }
+</style>

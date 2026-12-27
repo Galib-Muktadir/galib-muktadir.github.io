@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { url } from '../lib/site';
+const principles = [
+  ['Sustainability', 'We favour low-impact materials and designs that shrink the ecological footprint of infrastructure.'],
+  ['Innovation', 'We bring disciplines together and use new digital tools to push what engineering can do.'],
+  ['Resilience', 'We design structures to withstand and adapt to today’s challenges and a changing environment.'],
+];
+const tools = [
+  ['Data-driven design', 'We start from evidence: tests, inspection records, weather and cost data. It shows how structures really behave.'],
+  ['Artificial intelligence', 'Models learn from that evidence and predict how a new design would perform, in a fraction of the usual time.'],
+  ['Optimization algorithms', 'Search methods use those predictions to compare many designs and find efficient, robust ones.'],
+  ['A better decision', 'Engineers see the trade-offs between cost, carbon and safety before anything is built, and choose with confidence.'],
+];
+const areas = [
+  ['Structural design automation', 'Rethinking how structures are conceived and designed, by letting software handle the repetitive search.', 'When does staged stressing pay?', '/open-topics#staged-stressing'],
+  ['Optimization of complex structures', 'Frameworks for demanding problems such as long-span bridges.', 'Decked girders for Alaska', '/ongoing-work/alaska-decked-girders'],
+  ['Machine learning for performance', 'Learning from data to forecast how structures age and perform over time.', 'What bridge inspection records reveal', '/open-topics#bridge-inspection-records'],
+  ['Life-cycle assessment', 'Counting environmental impact from raw material to end of life, not only on the day of opening.', 'Cost and carbon of longer spans', '/open-topics#cost-carbon-longer-spans'],
+  ['Material efficiency', 'Using concrete and steel where they work hardest, to cut waste and cost.', 'I-girders for LGED, Bangladesh', '/ongoing-work/lged-i-girders'],
+  ['Risk-informed engineering', 'Bringing risk analysis into design, so structures are safer while being built and in service.', 'Construction-stage safety of girders', '/open-topics#construction-stage-safety'],
+];
+---
+<Base title="About" description="Eco-Structure Design develops safer, more eco-friendly and cost-effective structures with optimization, artificial intelligence and data-driven design.">
+  <div class="pagehead"><div class="wrap">
+    <h1>Structural engineering, reimagined for people and the planet</h1>
+    <p class="lead">We are a multidisciplinary research group developing safer, more eco-friendly and cost-effective structures. We rethink how they are conceived, designed and optimized.</p>
+    <p><a href={url('/#why-it-matters')}>Why it matters</a></p>
+  </div></div>
+
+  <section class="band"><div class="wrap">
+    <h2>Three principles guide us</h2>
+    <ul class="three">{principles.map(([t, d], i) => <li>
+      <svg viewBox="0 0 120 84" aria-hidden="true">
+        {i === 0 && <><path d="M10 74h100" class="l" /><path d="M60 74V36" class="l" /><path d="M60 48C34 50 24 34 22 14c24 0 38 12 38 34Z" class="g" /><path d="M60 38C62 18 76 8 98 8c0 22-14 32-38 30Z" class="y" /></>}
+        {i === 1 && <><path d="M10 74h100" class="l" /><path d="M20 74 60 12l40 62Z" class="g" /><path d="M20 74 60 12l40 62M40 43h40M40 43l20 31 20-31" class="l" /><circle cx="60" cy="12" r="8" class="y" /><circle cx="40" cy="43" r="6" class="y" /><circle cx="80" cy="43" r="6" class="y" /></>}
+        {i === 2 && <><path d="M4 34h112v12H4Z" class="g" /><path d="M28 46h12v28H28ZM80 46h12v28H80Z" class="g" /><path d="M4 34h112" class="l" /><path d="M4 70c9-9 18-9 28 0s18 9 28 0 18-9 28 0 18 9 28 0" class="w" /><path d="m66 2-14 17h12l-7 13 19-18H64Z" class="y" /></>}
+      </svg>
+      <h3>{t}</h3><p>{d}</p></li>)}</ul>
+  </div></section>
+
+  <section class="band dark"><div class="wrap">
+    <h2>How computational intelligence helps</h2>
+    <p class="lead sub">Traditional design tests a handful of options by hand. We combine three tools so that many more can be explored.</p>
+    <ol class="flow">{tools.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <p class="see"><a href={url('/#optimization')}>Watch a small optimization run</a></p>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>Our core research areas</h2>
+    <ul class="areas">{areas.map(([t, d, l, h]) => <li><h3>{t}</h3><p>{d}</p><p class="eg">In our work: <a href={url(h)}>{l}</a></p></li>)}</ul>
+  </div></section>
+
+  <section class="band mist"><div class="wrap part">
+    <div>
+      <h2>Research becomes useful through partnership</h2>
+      <p class="lead">Turning research into real structures takes collaboration. We work with academic, industrial and public-sector partners, so that ideas are tested against practice and practice gains from new ideas.</p>
+      <a class="btn" href={url('/contact')}>Start a conversation</a>
+    </div>
+    <svg viewBox="0 0 520 380" role="img" aria-label="Academic, industrial and public-sector partners connected around better structures">
+      <path d="M260 70 92 306h336Z" fill="none" stroke="#79a948" stroke-width="10" stroke-linejoin="round" />
+      <circle cx="260" cy="226" r="56" fill="#fdd835" /><text x="260" y="222">Better</text><text x="260" y="244">structures</text>
+      {[[260, 70, 'Academic', 'new methods'], [92, 306, 'Industrial', 'practical limits'], [428, 306, 'Public sector', 'public need']].map(([x, y, a, b]) => <g transform={`translate(${x} ${y})`}><circle r="66" fill="#12372a" /><text y="-3" fill="#fff" class="b">{a}</text><text y="19" fill="#d9e5d8">{b}</text></g>)}
+    </svg>
+  </div></section>
+
+  <ContactBand />
+</Base>
+<style>
+  h1 { max-width: 17em; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 5vw, 72px); margin-top: 40px; }
+  .three svg { width: 150px; margin-bottom: 20px; }
+  .g { fill: #79a948; } .y { fill: #fdd835; } .l { fill: none; stroke: #12372a; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; } .w { fill: none; stroke: #7fb3a8; stroke-width: 5; stroke-linecap: round; }
+  .three h3, .areas h3 { font-size: clamp(25px, 2.4vw, 32px); margin-bottom: 10px; }
+  .sub { max-width: 56ch; margin: 16px 0 44px; }
+  .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .flow li { background: #1d4a39; padding: 26px 24px 28px 44px; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 22px 50%); }
+  .flow li:first-child { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); padding-left: 26px; }
+  .flow li:last-child { background: var(--sun); color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22px 50%); }
+  .flow h3 { margin-bottom: 10px; } .flow p { font-size: 17px; line-height: 1.5; padding-right: 10px; }
+  .see { margin-top: 28px; }
+  .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px clamp(28px, 4vw, 60px); margin-top: 40px; }
+  .areas li { border-top: 5px solid var(--sun); padding-top: 18px; }
+  .areas p { margin-bottom: 10px; } .eg { color: var(--soft); font-size: 17px; }
+  .part { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(28px, 6vw, 90px); align-items: center; }
+  .part .lead { margin: 18px 0 28px; }
+  .part svg { width: 100%; } .part text { text-anchor: middle; font: 400 16px var(--body); } .part .b { font: 600 20px var(--head); }
+  .part svg > text { font-weight: 600; font-size: 19px; }
+  @media (max-width: 1000px) { .areas { grid-template-columns: 1fr 1fr; } .flow { grid-template-columns: 1fr; gap: 6px; } .flow li, .flow li:first-child, .flow li:last-child { clip-path: none; padding: 22px 24px; border-radius: 8px; } }
+  @media (max-width: 760px) { .three, .areas, .part { grid-template-columns: 1fr; } .three svg { width: 120px; margin-bottom: 12px; } }
+</style>

@@ -9,6 +9,7 @@ export const site = {
 };
 
 export const nav = [
+  { href: '/about', label: 'About' },
   { href: '/ongoing-work', label: 'Research' },
   { href: '/open-topics', label: 'Open topics' },
   { href: '/people', label: 'People' },

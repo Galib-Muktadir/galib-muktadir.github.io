@@ -1,0 +1,63 @@
+---
+// Interactive 3D girder in four stages.
+const stages = [
+  ['Concrete', 'A bridge girder starts as a long concrete beam. Concrete is strong when squeezed and weak when stretched, and traffic stretches the bottom of the beam.'],
+  ['Strands', 'High-strength steel strands run through it. Most sit low, where the stretching is worst. Some rise toward the ends.'],
+  ['Prestress', 'The strands are pulled tight and anchored to the concrete. They squeeze the girder and arch it slightly upward, before any traffic arrives.'],
+  ['Traffic', 'Under load, the girder settles back toward level. The squeeze cancels much of the stretching, so the beam can span farther with less material.'],
+];
+---
+<section class="dark girder" id="girder">
+  <div class="wrap">
+    <div class="txt">
+      <h2>Inside a prestressed girder</h2>
+      <p class="soft">Most of our current work is about this one element. Our optimization searches for the best shape, strand layout and number of girders for a bridge.</p>
+      <div class="tabs" role="group" aria-label="Stages">
+        {stages.map(([t], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-i={i}>{t}</button>)}
+      </div>
+      <div aria-live="polite" class="notes">{stages.map(([t, d], i) => <p class:list={{ on: i === 0 }}><span class="sr">{t}: </span>{d}</p>)}</div>
+    </div>
+    <figure><canvas aria-hidden="true"></canvas><figcaption class="soft">Drag to turn it. Bending is exaggerated so you can see it.</figcaption></figure>
+  </div>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>('#girder');
+  if (box) {
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('.tabs button')];
+    const notes = box.querySelectorAll('.notes p');
+    let show: ((i: number) => void) | undefined;
+    let current = 0;
+    const pick = (i: number) => {
+      current = i;
+      buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      notes.forEach((n, k) => n.classList.toggle('on', k === i));
+      show?.(i);
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const { mountGirder } = await import('../scripts/girder');
+      show = mountGirder(box.querySelector('figure')!);
+      show?.(current);
+    }, { rootMargin: '400px' });
+    io.observe(box);
+  }
+</script>
+<style>
+  .girder { padding: var(--band) var(--gut); overflow: hidden; }
+  .girder .wrap { display: grid; grid-template-columns: 5fr 9fr; gap: 24px 20px; align-items: center; }
+  .girder .txt > p { margin: 18px 0 26px; }
+  .girder figure { position: relative; margin: 0; margin-right: calc(-1 * var(--gut)); height: clamp(250px, 40vw, 500px); }
+  .girder canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  .girder figcaption { position: absolute; bottom: 0; left: 0; right: var(--gut); text-align: center; font-size: 15px; pointer-events: none; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs button { min-height: 46px; padding: 8px 15px; border-radius: 6px; border: 2px solid #5f8570; background: none; font-weight: 600; }
+  .tabs button:hover { border-color: #fff; }
+  .tabs button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+  .notes { display: grid; margin-top: 22px; }
+  .notes p { grid-area: 1 / 1; visibility: hidden; margin: 0; }
+  .notes p.on { visibility: visible; }
+  @media (max-width: 960px) { .girder .wrap { grid-template-columns: 1fr; } .girder figure { margin-inline: calc(-1 * var(--gut)); } .girder figcaption { left: var(--gut); } }
+  @media (max-width: 480px) { .tabs { gap: 6px; } .tabs button { padding: 8px 9px; font-size: 16px; flex: 1; } }
+</style>

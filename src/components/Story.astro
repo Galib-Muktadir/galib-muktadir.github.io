@@ -1,0 +1,107 @@
+---
+// "Why it matters": text chapters scroll past a 3D island that changes with them.
+const chapters = [
+  {
+    h: 'The world keeps building',
+    p: 'Growing cities need more homes, roads and bridges. This demand is not slowing down.',
+    n: '273 billion m²', d: 'of building floor area worldwide in 2024, up 1.7% in a single year',
+    s: ['UNEP and GlobalABC, 2026', 'https://globalabc.org/sites/default/files/resources/2026-05/key-messages-global-status-report-building-construction.pdf'],
+  },
+  {
+    h: 'It carries a heavy carbon cost',
+    p: 'Making cement and steel, and running what we build, releases carbon on a vast scale. Once a structure stands, the carbon spent on its materials cannot be taken back.',
+    n: '37%', d: 'of global CO₂ emissions come from buildings and construction',
+    s: ['UNEP and GlobalABC, 2026', 'https://globalabc.org/resources/publications/global-status-report-buildings-and-construction-2025-2026'],
+  },
+  {
+    h: 'It draws down finite resources',
+    p: 'Sand, stone, water and ore are dug, moved and used up. Every unnecessary cubic metre in a design adds to that.',
+    n: 'Nearly half', d: 'of all material extracted worldwide goes to buildings and construction',
+    s: ['UNEP and GlobalABC, 2026', 'https://globalabc.org/resources/publications/global-status-report-buildings-and-construction-2025-2026'],
+  },
+  {
+    h: 'And it puts people at risk',
+    p: 'Building and maintaining structures is dangerous work, and complex projects hide risks that traditional methods struggle to predict.',
+    n: '108,000', d: 'workers are killed on construction sites every year, by an ILO estimate',
+    s: ['International Labour Organization, 2015', 'https://www.ilo.org/resource/construction-hazardous-work'],
+  },
+  {
+    h: 'There is a better way to design',
+    p: 'So how do we build what people need without compromising the planet or its people? Our answer is to change how structures are designed. With computational intelligence, engineers can compare thousands of options before anything is built, and choose one that is safer, leaner and lasts longer.',
+  },
+];
+---
+<section class="story" id="why-it-matters">
+  <figure aria-hidden="true"><canvas></canvas></figure>
+  <div class="chapters">
+    <h2 class="sr">Why it matters</h2>
+    {chapters.map((c, i) => (
+      <article data-chapter={i} class:list={{ last: !c.n }}>
+        <div>
+          <h3>{c.h}</h3>
+          <p>{c.p}</p>
+          {c.n && <p class="stat"><strong>{c.n}</strong><span>{c.d}</span></p>}
+          {c.s && <p class="src">Source: <a href={c.s[1]}>{c.s[0]}</a></p>}
+          {!c.n && <slot name="end" />}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+<script>
+  const story = document.querySelector<HTMLElement>('.story');
+  if (story) {
+    const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
+    let go: ((i: number) => void) | undefined;
+    let now = 0;
+    const set = (i: number) => {
+      now = i;
+      story.dataset.now = String(i);
+      go?.(i);
+    };
+    const mid = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && set(chapters.indexOf(e.target as HTMLElement))),
+      { rootMargin: '-55% 0px -44% 0px' },
+    );
+    chapters.forEach((c) => mid.observe(c));
+    const near = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      const { mountIsland } = await import('../scripts/island');
+      go = mountIsland(story.querySelector('figure')!);
+      go?.(now);
+    }, { rootMargin: '600px' });
+    near.observe(story);
+  }
+</script>
+<style>
+  .story { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #e7e3d6; transition: background 1.2s; }
+  .story[data-now='1'] { background: #cfccc0; }
+  .story[data-now='2'] { background: #ddd3bf; }
+  .story[data-now='3'] { background: #e2dccb; }
+  .story[data-now='4'] { background: var(--sky); }
+  figure { grid-area: 1 / 1 / 2 / 3; margin: 0; mask-image: linear-gradient(90deg, #0000 37%, #000 48%); position: sticky; top: 0; height: 100svh; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .chapters { position: relative; grid-area: 1 / 1; padding-left: max(var(--gut), calc(50vw - 620px)); }
+  article { min-height: 96svh; display: grid; align-items: center; padding: 90px 0 60px; }
+  article > div { max-width: min(480px, 33vw); }
+  h3 { font-size: clamp(32px, 3.9vw, 54px); line-height: 1.06; margin-bottom: 18px; }
+  p { font-size: 20px; line-height: 1.5; }
+  .stat { margin: 26px 0 10px; padding-top: 20px; border-top: 5px solid var(--sun); display: grid; gap: 4px; }
+  .stat strong { font: 600 clamp(44px, 5vw, 72px)/1 var(--head); color: var(--green); letter-spacing: -0.01em; }
+  .src { font-size: 16px; }
+  .src a { color: inherit; }
+  @media (max-width: 820px) {
+    .story { display: block; }
+    figure { height: 40svh; top: 76px; z-index: 1; mask-image: none; }
+    article > div { max-width: none; }
+    .chapters { padding: 0 var(--gut); }
+    article { min-height: 74svh; padding: 20px 0 40px; align-items: start; }
+    figure::before { content: ''; position: absolute; inset: 0; background: #e7e3d6; transition: background 1.2s; }
+    .story[data-now='1'] figure::before { background: #cfccc0; }
+    .story[data-now='2'] figure::before { background: #ddd3bf; }
+    .story[data-now='3'] figure::before { background: #e2dccb; }
+    .story[data-now='4'] figure::before { background: #d3e0d0; }
+    p { font-size: 18px; }
+  }
+</style>

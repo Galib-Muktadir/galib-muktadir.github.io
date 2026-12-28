@@ -5,6 +5,10 @@ import * as THREE from 'three';
 
 const LENGTH = 120;
 const DECK_Y = 13;
+// Camera: how far away it stands, the height it looks at and how many metres it shows from bottom to top.
+const DISTANCE = 178;
+const AIM_Y = 25;
+const VIEW = 66;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const C = {
@@ -57,6 +61,7 @@ function groundHeight(x: number, z: number) {
 
 export function mountBridge(host: HTMLElement) {
   const canvas = host.querySelector('canvas')!;
+  const panel = host.querySelector<HTMLElement>('.panel');
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -68,7 +73,7 @@ export function mountBridge(host: HTMLElement) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(C.sky, 150, 520);
-  const camera = new THREE.PerspectiveCamera(32, 1, 1, 900);
+  const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW / 2 / DISTANCE)), 1, 1, 900);
 
   scene.add(new THREE.HemisphereLight(0xf4f8ec, 0x6f8f63, 2.1));
   const sunLight = new THREE.DirectionalLight(0xfff0d2, 2.5);
@@ -303,20 +308,20 @@ export function mountBridge(host: HTMLElement) {
   // Camera: slow pointer parallax and a limited horizontal drag; vertical swipes still scroll the page.
   let yaw = 0, yawTarget = 0, pitch = 0, pitchTarget = 0, dragX: number | null = null, dragYaw = 0;
   const aim = new THREE.Vector3();
-  let baseDist = 150, lift = 0;
   const placeCamera = () => {
     const ang = -0.34 + yaw;
-    camera.position.set(Math.sin(ang) * baseDist, 24 + pitch * 10, Math.cos(ang) * baseDist);
-    camera.lookAt(aim.set(0, 14 + lift, 0));
+    camera.position.set(Math.sin(ang) * DISTANCE, 24 + pitch * 10, Math.cos(ang) * DISTANCE);
+    camera.lookAt(aim.set(0, AIM_Y, 0));
     sun.quaternion.copy(camera.quaternion);
   };
   const resize = () => {
-    const w = host.clientWidth, h = host.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    baseDist = w / h < 0.8 ? 215 : w / h < 1.3 ? 195 : 178;
-    lift = w / h < 0.8 ? 10 : 11;
+    // Frame the bridge in the part of the scene above the panel; the river runs on behind it.
+    const open = Math.max(200, h - (panel ? panel.offsetHeight + 24 : 0));
+    camera.aspect = w / open;
+    camera.setViewOffset(w, open, 0, 0, w, h);
     camera.updateProjectionMatrix();
     placeCamera();
     if (reduced || !running) draw(0);
@@ -387,7 +392,7 @@ export function mountBridge(host: HTMLElement) {
     canvas.addEventListener('pointercancel', end);
   }
 
-  new ResizeObserver(resize).observe(host);
+  new ResizeObserver(resize).observe(canvas);
   update();
   resize();
   host.classList.add('ready');

@@ -1,37 +1,60 @@
 ---
 // Live demonstration of design optimization. All numbers come from src/scripts/optimizer.ts.
 ---
-<section class="band dark opt" id="optimization">
+<section class="band dark opt" id="optimization" data-kind="beam">
   <div class="wrap">
     <div class="txt">
-      <h2>Watch a computer look for a leaner beam</h2>
-      <p class="lead">It starts with a heavy design, tries small changes, keeps the best and repeats. Every design it accepts resists the same bending as the solid beam behind it, at the same depth.</p>
+      <h2>One way of working, from bridges to buildings</h2>
+      <div class="tabs" role="group" aria-label="Structure">
+        <button type="button" data-pick="beam" aria-pressed="true">Bridge beam</button>
+        <button type="button" data-pick="frame" aria-pressed="false">Building frame</button>
+      </div>
+      <p class="on-beam">Watch a computer look for a leaner beam. It starts heavy, tries small changes, keeps the best and repeats. Every design it accepts resists the same bending as the solid beam behind it, at the same depth.</p>
+      <p class="on-frame">The same search, on a nine-storey concrete frame. It resizes beams and columns together. Every design it accepts carries the floors and a sideways push, and sways no more than a set limit.</p>
       <dl>
         <div><dt>Designs tested</dt><dd data-tested>0</dd></div>
-        <div><dt>Less concrete than the solid beam</dt><dd data-saved>0%</dd></div>
+        <div><dt>Less concrete than <span class="on-beam">the solid beam</span><span class="on-frame">the heavy first design</span></dt><dd data-saved>0%</dd></div>
       </dl>
       <button class="btn" type="button" data-run>Run it again</button>
     </div>
-    <figure class="beam"><svg viewBox="-460 -40 920 1300" role="img" aria-label="Cross-section of the best beam found so far, drawn over the solid rectangular beam it replaces">
-      <rect x="-200" y="0" width="400" height="1200" fill="#2d5444" stroke="#7fa08c" stroke-width="5" stroke-dasharray="22 16" />
-      <path data-shape d="" fill="#efe3cc" />
-    </svg><figcaption>Best design so far, over the solid beam</figcaption></figure>
-    <figure class="plot"><canvas aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>strong enough <i class="no"></i>too weak</figcaption></figure>
-    <p class="note soft">A teaching example that checks bending only. Real girders must also satisfy shear, cracking, stability, prestress and construction limits, which is what our research frameworks are for.</p>
+    <figure class="shape">
+      <svg class="on-beam" viewBox="-460 -40 920 1300" role="img" aria-label="Cross-section of the best beam found so far, drawn over the solid rectangular beam it replaces">
+        <rect x="-200" y="0" width="400" height="1200" fill="#2d5444" stroke="#7fa08c" stroke-width="5" stroke-dasharray="22 16" />
+        <path data-shape d="" fill="#efe3cc" />
+      </svg>
+      <canvas class="on-frame" data-frame role="img" aria-label="3D view of the best building frame found so far, with columns and beams drawn to scale"></canvas>
+      <figcaption><span data-which>Best design so far</span><span class="on-beam">, over the solid beam</span></figcaption>
+    </figure>
+    <figure class="plot"><canvas data-plot aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>passes the checks <i class="no"></i>fails</figcaption></figure>
+    <div class="alt">
+      <div>
+        <h3>More than one good answer</h3>
+        <p>The leanest design is not always the easiest to build. A good search also returns different designs that use only a little more, so the engineer has a real choice. Select one to see it above.</p>
+      </div>
+      <ul data-alt aria-label="The leanest design and two different ones"></ul>
+    </div>
+    <p class="note soft on-beam">A teaching example that checks bending only. Real girders must also satisfy shear, cracking, stability, prestress and construction limits, which is what our research frameworks are for.</p>
+    <p class="note soft on-frame">A teaching example with simplified hand-calculation checks. The first design is deliberately heavy, so this is not a savings figure for a real building. Real frames must pass every rule of the design code, including earthquake detailing, and be approved by a licensed engineer.</p>
   </div>
 </section>
 <script>
-  import { optimize, SOLID, type Generation, type Genes } from '../scripts/optimizer';
+  import { alternatives, beam, frame, FRAME, optimize, SOLID, zone, type Design, type Generation, type Genes } from '../scripts/optimizer';
   const root = document.querySelector<HTMLElement>('.opt');
   if (root) {
     const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-    const canvas = q<HTMLCanvasElement>('canvas'), ctx = canvas.getContext('2d')!;
-    const shape = q<SVGPathElement>('[data-shape]'), tested = q('[data-tested]'), saved = q('[data-saved]');
+    const canvas = q<HTMLCanvasElement>('[data-plot]'), ctx = canvas.getContext('2d')!;
+    const shape = q<SVGPathElement>('[data-shape]'), tested = q('[data-tested]'), saved = q('[data-saved]'), list = q('[data-alt]');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seed = 5, run: Generation[] = [], shown = 0, timer = 0;
+    const kinds = {
+      beam: { problem: beam, seed: 5, top: 1.3, bottom: 0.45, label: 'Solid beam' },
+      frame: { problem: frame, seed: 5, top: 1.05, bottom: 0.35, label: 'First design' },
+    };
+    let kind: keyof typeof kinds = 'beam', run: Generation[] = [], shown = 0, timer = 0;
+    let show3d: ((g: Genes, jump?: boolean) => void) | undefined, loading = false;
     const random = () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      const k = kinds[kind];
+      k.seed = (k.seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(k.seed ^ (k.seed >>> 15), 1 | k.seed);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
@@ -39,13 +62,45 @@
       const h = SOLID.h, a = bt / 2, w = tw / 2, b = bb / 2;
       return `M${-a} 0H${a}V${tt}H${w}V${h - tb}H${b}V${h}H${-b}V${h - tb}H${-w}V${tt}H${-a}Z`;
     };
-    const TOP = 1.3, BOTTOM = 0.45;
-    const draw = () => {
+    /** Front view of the frame, for the small drawings of the alternatives. */
+    const elevation = (g: Genes) => {
+      const { storeys, bays, bay, height } = FRAME, tall = storeys * height;
+      let d = '';
+      for (let s = 0; s < storeys; s++) {
+        const c = g[zone(s)], y = tall - (s + 1) * height;
+        for (let i = 0; i <= bays; i++) d += `M${i * bay - c / 2} ${y}h${c}v${height}h${-c}z`;
+        d += `M0 ${y}H${bays * bay}v${g[4 + zone(s)]}H0z`;
+      }
+      return d;
+    };
+    const sizes = (g: Genes) => {
+      const mm = (v: number) => Math.round(v / 5) * 5;
+      return kind === 'beam'
+        ? `Flanges ${mm(g[0])} and ${mm(g[3])} mm wide, ${mm(g[1])} and ${mm(g[4])} mm thick`
+        : `Columns ${g[0]} to ${g[2]} mm, beams ${Math.max(g[4], g[5], g[6])} to ${Math.min(g[4], g[5], g[6])} mm deep`;
+    };
+    const drawAlternatives = () => {
+      const designs = alternatives(kinds[kind].problem, run);
+      list.innerHTML = designs.map((d) => {
+        const more = (d.ratio / designs[0].ratio - 1) * 100;
+        const picture = kind === 'beam'
+          ? `<svg viewBox="-420 -20 840 1240" aria-hidden="true"><path d="${outline(d.genes)}"/></svg>`
+          : `<svg viewBox="-700 -200 19400 29200" aria-hidden="true"><path fill-rule="nonzero" d="${elevation(d.genes)}"/></svg>`;
+        return `<li><button type="button">${picture}<span><strong>${more < 0.5 ? 'Leanest' : `+${more.toFixed(0)}% concrete`}</strong>${sizes(d.genes)}</span></button></li>`;
+      }).join('');
+      list.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+        clearInterval(timer);
+        shown = run.length - 1;
+        draw(designs[i]);
+      }));
+    };
+    const draw = (picked?: Design) => {
+      const { top, bottom, label } = kinds[kind];
       const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio, 2);
       canvas.width = w * r; canvas.height = h * r;
       ctx.scale(r, r);
       const left = 8, right = 14, x = (g: number) => left + 10 + (g / (run.length - 1)) * (w - left - right - 20);
-      const y = (v: number) => 8 + ((TOP - v) / (TOP - BOTTOM)) * (h - 16);
+      const y = (v: number) => 8 + ((top - v) / (top - bottom)) * (h - 16);
       ctx.strokeStyle = '#7fa08c'; ctx.setLineDash([7, 6]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(left, y(1)); ctx.lineTo(w - right, y(1)); ctx.stroke(); ctx.setLineDash([]);
       for (let g = 0; g <= shown; g++) for (const [i, d] of run[g].designs.entries()) {
@@ -55,47 +110,81 @@
         if (d.ok) { ctx.fillStyle = '#a9cf76'; ctx.fill(); } else { ctx.strokeStyle = '#d58a62'; ctx.lineWidth = 1.2; ctx.stroke(); }
       }
       ctx.strokeStyle = '#fdd835'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.beginPath();
-      for (let g = 0; g <= shown; g++) ctx.lineTo(x(g), y(Math.min(run[g].best.ratio, TOP)));
+      for (let g = 0; g <= shown; g++) ctx.lineTo(x(g), y(Math.min(run[g].best.ratio, top)));
       ctx.stroke();
       ctx.fillStyle = '#f3f7ee'; ctx.font = '600 15px Barlow, sans-serif';
-      ctx.textAlign = 'right'; ctx.fillText('Solid beam', w - right, y(1) - 9);
-      const best = run[shown].best;
-      shape.setAttribute('d', outline(best.genes));
+      ctx.textAlign = 'right'; ctx.fillText(label, w - right, y(1) + (kind === 'beam' ? -9 : 20));
+      const best = picked ?? run[shown].best;
+      if (kind === 'beam') shape.setAttribute('d', outline(best.genes)); else show3d?.(best.genes);
+      q('[data-which]').textContent = picked && picked !== run[shown].best ? 'An alternative' : 'Best design so far';
       tested.textContent = run[shown].tested.toLocaleString('en');
       saved.textContent = `${Math.max(0, Math.round((1 - best.ratio) * 100))}%`;
     };
     const play = () => {
       clearInterval(timer);
-      run = optimize(random);
+      run = optimize(kinds[kind].problem, random);
       shown = still ? run.length - 1 : 0;
+      drawAlternatives();
+      if (kind === 'frame' && !still) show3d?.(frame.start, true);
       draw();
       if (!still) timer = window.setInterval(() => { shown++; draw(); if (shown >= run.length - 1) clearInterval(timer); }, 130);
     };
+    const load3d = async () => {
+      if (loading) return;
+      loading = true;
+      const { mountFrame } = await import('../scripts/frame');
+      show3d = mountFrame(q<HTMLCanvasElement>('[data-frame]'));
+      if (kind === 'frame') play();
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      kind = root.dataset.kind = b.dataset.pick as typeof kind;
+      root.querySelectorAll('[data-pick]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      play();
+      if (kind === 'frame') load3d();
+    }));
     q('[data-run]').addEventListener('click', play);
-    run = optimize(random); shown = run.length - 1;
-    new ResizeObserver(draw).observe(canvas);
-    seed = 5;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.45 });
-    io.observe(q('.beam'));
+    run = optimize(beam, random); shown = run.length - 1;
+    drawAlternatives();
+    new ResizeObserver(() => draw()).observe(canvas);
+    kinds.beam.seed = 5;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (kind === 'beam') play(); } }, { threshold: 0.45 });
+    io.observe(q('.shape'));
   }
 </script>
 <style>
-  .wrap { display: grid; grid-template-columns: 6fr 3fr 5fr; gap: 28px clamp(24px, 3.4vw, 52px); align-items: end; }
+  [data-kind='beam'] .on-frame, [data-kind='frame'] .on-beam { display: none; }
+  .wrap { display: grid; grid-template-columns: 6fr 4fr 5fr; gap: 28px clamp(24px, 3.4vw, 52px); align-items: end; }
   .txt { align-self: center; }
-  .txt .lead { margin: 18px 0 26px; }
+  .txt > p { font-size: 19px; margin: 0 0 26px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+  .tabs button { min-height: 46px; padding: 8px 18px; border-radius: 6px; border: 2px solid #5f8570; background: none; font-weight: 600; }
+  .tabs button:hover { border-color: #fff; }
+  .tabs button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
   dl { display: flex; gap: 40px; margin: 0 0 28px; }
   dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   dt { color: #bdd0c0; font-size: 16px; line-height: 1.3; max-width: 11em; }
   dd { margin: 0; font: 600 58px/1 var(--head); font-variant-numeric: tabular-nums; min-width: 2.3em; }
   dd[data-saved] { color: var(--sun); }
   figure { margin: 0; }
-  .beam svg { display: block; width: 100%; height: 400px; }
-  .plot canvas { display: block; width: 100%; height: 400px; }
+  .shape svg, .shape canvas, .plot canvas { width: 100%; height: 440px; }
+  [data-kind='beam'] .shape svg, [data-kind='frame'] .shape canvas, .plot canvas { display: block; }
   figcaption { font-size: 16px; line-height: 1.45; min-height: 3em; margin-top: 12px; color: #d9e5d8; }
-  .beam figcaption { text-align: center; }
+  .shape figcaption { text-align: center; }
   i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 6px 0 0; }
   .ok { background: #a9cf76; } .no { border: 2px solid #d58a62; margin-left: 12px; }
-  .note { grid-column: 1 / -1; font-size: 16px; max-width: 82ch; }
-  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr 2fr; } .txt { grid-column: 1 / -1; } .beam svg, .plot canvas { height: 300px; } }
-  @media (max-width: 480px) { .beam svg, .plot canvas { height: 230px; } dl { gap: 24px; } dd { font-size: 48px; } }
+  .alt { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 9fr; gap: 24px clamp(24px, 4vw, 64px); align-items: center; border-top: 1px solid #3c6552; padding-top: 32px; margin-top: 12px; }
+  .alt h3 { margin-bottom: 10px; } .alt p { color: #d9e5d8; }
+  .alt ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .alt :global(button) { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: none; text-align: left; display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
+  .alt :global(button:hover) { background: #1d4a39; }
+  .alt :global(svg) { width: 76px; height: 112px; fill: #efe3cc; }
+  .alt :global(li:first-child svg) { fill: var(--sun); }
+  .alt :global(strong) { display: block; font: 600 20px/1.2 var(--head); margin-bottom: 6px; }
+  .alt :global(button span) { display: block; font-size: 15px; line-height: 1.35; color: #bdd0c0; }
+  .alt :global(strong) { color: #f3f7ee; }
+  .note { grid-column: 1 / -1; font-size: 16px; max-width: 82ch; margin: 0; }
+  @media (max-width: 1100px) { .alt { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr 1fr; } .txt { grid-column: 1 / -1; } .shape svg, .shape canvas, .plot canvas { height: 320px; } }
+  @media (max-width: 640px) { .alt ul { grid-template-columns: 1fr; } dl { gap: 24px; } dd { font-size: 48px; } }
+  @media (max-width: 480px) { .shape svg, .shape canvas, .plot canvas { height: 270px; } }
 </style>

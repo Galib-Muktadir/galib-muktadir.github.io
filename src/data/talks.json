@@ -1,6 +1,7 @@
 [
   {
     "id": "prestressed-concrete",
+    "area": "tutorials",
     "order": 1,
     "title": "Prestressed concrete",
     "kind": "Course",
@@ -91,6 +92,7 @@
   },
   {
     "id": "ai-in-research-and-publication",
+    "area": "tutorials",
     "order": 2,
     "title": "AI in research and publication",
     "kind": "Tool guides",
@@ -204,9 +206,10 @@
   },
   {
     "id": "research-fundamentals",
+    "area": "tutorials",
     "order": 3,
     "title": "Research fundamentals",
-    "kind": "Two-part talk",
+    "kind": "Two-part tutorial",
     "summary": "How to define a research problem, then how to plan, justify and write it up, with structural engineering examples.",
     "sections": [
       {
@@ -230,6 +233,7 @@
   },
   {
     "id": "lca-for-structures",
+    "area": "talks",
     "order": 4,
     "title": "LCA for structures",
     "kind": "Two-part talk",
@@ -256,6 +260,7 @@
   },
   {
     "id": "microplastics-in-built-environment",
+    "area": "talks",
     "order": 5,
     "title": "Microplastics in the built environment",
     "kind": "Talk",

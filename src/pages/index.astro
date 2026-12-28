@@ -65,10 +65,10 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
 
   <section class="band">
     <div class="wrap">
-      <div class="top"><h2>Talks and courses</h2><a href={url('/talks')}>All talks</a></div>
+      <div class="top"><h2>Tutorials and talks</h2><span class="links"><a href={url('/tutorials')}>All tutorials</a><a href={url('/talks')}>All talks</a></span></div>
       <div class="two even">
         <Video title="Meet the research group" label="Eco-Structure Design promo" youtube={site.promoVideo} />
-        <ul class="tlist big">{talks.map((t) => <li><a href={url(`/talks/${t.id}`)}>{t.data.title}</a><span class="soft">{t.data.kind}, {count(t)} {count(t) === 1 ? 'video' : 'videos'}</span></li>)}</ul>
+        <ul class="tlist big">{talks.map((t) => <li><a href={url(`/${t.data.area}/${t.id}`)}>{t.data.title}</a><span class="soft">{t.data.kind}, {count(t)} {count(t) === 1 ? 'video' : 'videos'}</span></li>)}</ul>
       </div>
     </div>
   </section>
@@ -88,6 +88,7 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
 </script>
 
 <style>
+  .links { display: flex; gap: 24px; }
   .hero { position: relative; height: max(660px, min(100svh, 940px)); background: linear-gradient(#c3d7c6, #e4ebdb 62%); overflow: hidden; }
   .hero canvas, .hero :global(.poster) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero :global(.poster) { object-fit: cover; object-position: 50% 100%; }

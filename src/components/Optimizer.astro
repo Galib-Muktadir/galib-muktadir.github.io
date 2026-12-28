@@ -10,7 +10,7 @@
         <button type="button" data-pick="frame" aria-pressed="false">Building frame</button>
       </div>
       <p class="on-beam">Watch a computer look for a leaner beam. It starts heavy, tries small changes, keeps the best and repeats. Every design it accepts resists the same bending as the solid beam behind it, at the same depth.</p>
-      <p class="on-frame">The same search, on a nine-storey concrete frame. It resizes beams and columns together. Every design it accepts carries the floors and a sideways push, and sways no more than a set limit.</p>
+      <p class="on-frame">The same search, on a six-storey concrete frame. Watch the columns and beams slim down as it runs. Every design it accepts carries the floors and a sideways push, and sways no more than a set limit.</p>
       <dl>
         <div><dt>Designs tested</dt><dd data-tested>0</dd></div>
         <div><dt>Less concrete than <span class="on-beam">the solid beam</span><span class="on-frame">the heavy first design</span></dt><dd data-saved>0%</dd></div>
@@ -18,14 +18,18 @@
       <button class="btn" type="button" data-run>Run it again</button>
     </div>
     <figure class="shape">
-      <svg class="on-beam" viewBox="-460 -40 920 1300" role="img" aria-label="Cross-section of the best beam found so far, drawn over the solid rectangular beam it replaces">
-        <rect x="-200" y="0" width="400" height="1200" fill="#2d5444" stroke="#7fa08c" stroke-width="5" stroke-dasharray="22 16" />
-        <path data-shape d="" fill="#efe3cc" />
-      </svg>
-      <canvas class="on-frame" data-frame role="img" aria-label="3D view of the best building frame found so far, with columns and beams drawn to scale"></canvas>
-      <figcaption><span data-which>Best design so far</span><span class="on-beam">, over the solid beam</span></figcaption>
+      <canvas data-model role="img" aria-label="3D model of the best design found so far, inside a faint shell of the size it started from"></canvas>
+      <svg data-flat class="off" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Outline of the best design found so far"><path d="" fill="#efe3cc" /></svg>
+      <figcaption><span data-which>Best design so far</span>, inside a faint shell of <span class="on-beam">the solid beam</span><span class="on-frame">the first design</span>. Yellow parts have just changed. Drag to turn it.</figcaption>
     </figure>
-    <figure class="plot"><canvas data-plot aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>passes the checks <i class="no"></i>fails</figcaption></figure>
+    <div class="side">
+      <figure class="plot"><canvas data-plot aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>passes the checks <i class="no"></i>fails</figcaption></figure>
+      <table>
+        <caption class="sr">Sizes in the first design and now, in millimetres</caption>
+        <thead><tr><th scope="col">Size, mm</th><td aria-hidden="true"></td><th scope="col">First</th><th scope="col">Now</th></tr></thead>
+        <tbody data-sizes></tbody>
+      </table>
+    </div>
     <div class="alt">
       <div>
         <h3>More than one good answer</h3>
@@ -39,18 +43,19 @@
 </section>
 <script>
   import { alternatives, beam, frame, FRAME, optimize, SOLID, zone, type Design, type Generation, type Genes } from '../scripts/optimizer';
+  import type { Kind } from '../scripts/model';
   const root = document.querySelector<HTMLElement>('.opt');
   if (root) {
     const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const canvas = q<HTMLCanvasElement>('[data-plot]'), ctx = canvas.getContext('2d')!;
-    const shape = q<SVGPathElement>('[data-shape]'), tested = q('[data-tested]'), saved = q('[data-saved]'), list = q('[data-alt]');
+    const flat = q<SVGElement>('[data-flat]'), rows = q('[data-sizes]'), tested = q('[data-tested]'), saved = q('[data-saved]'), list = q('[data-alt]');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const kinds = {
-      beam: { problem: beam, seed: 5, top: 1.3, bottom: 0.45, label: 'Solid beam' },
-      frame: { problem: frame, seed: 5, top: 1.05, bottom: 0.35, label: 'First design' },
+      beam: { problem: beam, seed: 5, top: 1.3, bottom: 0.45, label: 'Solid beam', box: '-420 -60 840 1320', parts: ['Top flange width', 'Top flange depth', 'Web width', 'Bottom flange width', 'Bottom flange depth'] },
+      frame: { problem: frame, seed: 5, top: 1.05, bottom: 0.35, label: 'First design', box: '-800 -600 14600 20400', parts: ['Columns, low', 'Columns, middle', 'Columns, top', 'Beam width', 'Beam depth, low', 'Beam depth, middle', 'Beam depth, top'] },
     };
-    let kind: keyof typeof kinds = 'beam', run: Generation[] = [], shown = 0, timer = 0;
-    let show3d: ((g: Genes, jump?: boolean) => void) | undefined, loading = false;
+    let kind: Kind = 'beam', run: Generation[] = [], shown = 0, timer = 0;
+    let show3d: ((kind: Kind, genes: Genes, jump?: boolean) => void) | undefined;
     const random = () => {
       const k = kinds[kind];
       k.seed = (k.seed + 0x6d2b79f5) | 0;
@@ -74,18 +79,30 @@
       return d;
     };
     const sizes = (g: Genes) => {
-      const mm = (v: number) => Math.round(v / 5) * 5;
       return kind === 'beam'
         ? `Flanges ${mm(g[0])} and ${mm(g[3])} mm wide, ${mm(g[1])} and ${mm(g[4])} mm thick`
         : `Columns ${g[0]} to ${g[2]} mm, beams ${Math.max(g[4], g[5], g[6])} to ${Math.min(g[4], g[5], g[6])} mm deep`;
     };
+    const drawSizes = (g: Genes) => {
+      const { problem, parts } = kinds[kind], most = Math.max(...problem.high);
+      if (rows.childElementCount !== parts.length || rows.firstElementChild!.firstElementChild!.textContent !== parts[0]) {
+        rows.innerHTML = parts.map((p, i) => `<tr><th scope="row">${p}</th><td aria-hidden="true"><b style="width:${(problem.start[i] / most) * 100}%"></b><b></b></td><td>${problem.start[i]}</td><td></td></tr>`).join('');
+      }
+      [...rows.children].forEach((row, i) => {
+        const text = String(mm(g[i])), cell = row.lastElementChild!;
+        if (cell.textContent && cell.textContent !== text && !still) cell.animate([{ backgroundColor: '#8a7415' }, { backgroundColor: 'transparent' }], 900);
+        cell.textContent = text;
+        row.querySelector<HTMLElement>('b:last-child')!.style.width = `${(g[i] / most) * 100}%`;
+      });
+    };
+    const mm = (v: number) => Math.round(v / 5) * 5;
     const drawAlternatives = () => {
       const designs = alternatives(kinds[kind].problem, run);
       list.innerHTML = designs.map((d) => {
         const more = (d.ratio / designs[0].ratio - 1) * 100;
         const picture = kind === 'beam'
           ? `<svg viewBox="-420 -20 840 1240" aria-hidden="true"><path d="${outline(d.genes)}"/></svg>`
-          : `<svg viewBox="-700 -200 19400 29200" aria-hidden="true"><path fill-rule="nonzero" d="${elevation(d.genes)}"/></svg>`;
+          : `<svg viewBox="-800 -200 14600 19600" aria-hidden="true"><path fill-rule="nonzero" d="${elevation(d.genes)}"/></svg>`;
         return `<li><button type="button">${picture}<span><strong>${more < 0.5 ? 'Leanest' : `+${more.toFixed(0)}% concrete`}</strong>${sizes(d.genes)}</span></button></li>`;
       }).join('');
       list.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
@@ -115,7 +132,12 @@
       ctx.fillStyle = '#f3f7ee'; ctx.font = '600 15px Barlow, sans-serif';
       ctx.textAlign = 'right'; ctx.fillText(label, w - right, y(1) + (kind === 'beam' ? -9 : 20));
       const best = picked ?? run[shown].best;
-      if (kind === 'beam') shape.setAttribute('d', outline(best.genes)); else show3d?.(best.genes);
+      show3d?.(kind, best.genes);
+      drawSizes(best.genes);
+      if (!flat.classList.contains('off')) {
+        flat.setAttribute('viewBox', kinds[kind].box);
+        flat.firstElementChild!.setAttribute('d', kind === 'beam' ? outline(best.genes) : elevation(best.genes));
+      }
       q('[data-which]').textContent = picked && picked !== run[shown].best ? 'An alternative' : 'Best design so far';
       tested.textContent = run[shown].tested.toLocaleString('en');
       saved.textContent = `${Math.max(0, Math.round((1 - best.ratio) * 100))}%`;
@@ -125,35 +147,39 @@
       run = optimize(kinds[kind].problem, random);
       shown = still ? run.length - 1 : 0;
       drawAlternatives();
-      if (kind === 'frame' && !still) show3d?.(frame.start, true);
+      if (!still) show3d?.(kind, kinds[kind].problem.start, true);
       draw();
-      if (!still) timer = window.setInterval(() => { shown++; draw(); if (shown >= run.length - 1) clearInterval(timer); }, 130);
-    };
-    const load3d = async () => {
-      if (loading) return;
-      loading = true;
-      const { mountFrame } = await import('../scripts/frame');
-      show3d = mountFrame(q<HTMLCanvasElement>('[data-frame]'));
-      if (kind === 'frame') play();
+      if (!still) timer = window.setInterval(() => { shown++; draw(); if (shown >= run.length - 1) clearInterval(timer); }, 230);
     };
     root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => {
       kind = root.dataset.kind = b.dataset.pick as typeof kind;
       root.querySelectorAll('[data-pick]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       play();
-      if (kind === 'frame') load3d();
     }));
     q('[data-run]').addEventListener('click', play);
     run = optimize(beam, random); shown = run.length - 1;
     drawAlternatives();
     new ResizeObserver(() => draw()).observe(canvas);
     kinds.beam.seed = 5;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (kind === 'beam') play(); } }, { threshold: 0.45 });
-    io.observe(q('.shape'));
+    // Load the 3D model shortly before it scrolls into view, then start the run.
+    const near = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      const { mountModel } = await import('../scripts/model');
+      const canvas3d = q<HTMLCanvasElement>('[data-model]');
+      show3d = mountModel(canvas3d);
+      if (!show3d) { canvas3d.hidden = true; flat.classList.remove('off'); }
+      show3d?.(kind, kinds[kind].problem.start, true);
+      draw();
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 });
+      io.observe(q('.shape'));
+    }, { rootMargin: '500px' });
+    near.observe(root);
   }
 </script>
 <style>
   [data-kind='beam'] .on-frame, [data-kind='frame'] .on-beam { display: none; }
-  .wrap { display: grid; grid-template-columns: 6fr 4fr 5fr; gap: 28px clamp(24px, 3.4vw, 52px); align-items: end; }
+  .wrap { display: grid; grid-template-columns: 5.4fr 6fr 4.6fr; gap: 28px clamp(24px, 2.8vw, 44px); align-items: center; }
   .txt { align-self: center; }
   .txt > p { font-size: 19px; margin: 0 0 26px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
@@ -166,9 +192,19 @@
   dd { margin: 0; font: 600 58px/1 var(--head); font-variant-numeric: tabular-nums; min-width: 2.3em; }
   dd[data-saved] { color: var(--sun); }
   figure { margin: 0; }
-  .shape svg, .shape canvas, .plot canvas { width: 100%; height: 440px; }
-  [data-kind='beam'] .shape svg, [data-kind='frame'] .shape canvas, .plot canvas { display: block; }
-  figcaption { font-size: 16px; line-height: 1.45; min-height: 3em; margin-top: 12px; color: #d9e5d8; }
+  .shape canvas, .shape svg { display: block; width: 100%; height: 520px; }
+  .shape canvas { cursor: grab; touch-action: pan-y; }
+  .shape [hidden], .shape .off { display: none; }
+  .plot canvas { display: block; width: 100%; height: 230px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; margin-top: 20px; font-variant-numeric: tabular-nums; }
+  table :global(th) { text-align: left; font-weight: 400; color: #d9e5d8; padding: 5px 0; }
+  table :global(td) { text-align: right; padding: 5px 0 5px 10px; color: #bdd0c0; }
+  table thead th:not(:first-child) { text-align: right; padding-left: 10px; }
+  table :global(tbody td:last-child) { color: #fff; font-weight: 600; min-width: 3.2em; }
+  table :global(tbody td:nth-child(2)) { width: 32%; position: relative; }
+  table :global(b) { position: absolute; left: 10px; top: 50%; height: 8px; margin-top: -4px; border-radius: 2px; background: #2f5f4c; max-width: calc(100% - 10px); }
+  table :global(b:last-child) { background: var(--sun); transition: width 0.3s; }
+  figcaption { font-size: 16px; line-height: 1.45; margin-top: 12px; color: #d9e5d8; }
   .shape figcaption { text-align: center; }
   i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 6px 0 0; }
   .ok { background: #a9cf76; } .no { border: 2px solid #d58a62; margin-left: 12px; }
@@ -183,8 +219,6 @@
   .alt :global(button span) { display: block; font-size: 15px; line-height: 1.35; color: #bdd0c0; }
   .alt :global(strong) { color: #f3f7ee; }
   .note { grid-column: 1 / -1; font-size: 16px; max-width: 82ch; margin: 0; }
-  @media (max-width: 1100px) { .alt { grid-template-columns: 1fr; } }
-  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr 1fr; } .txt { grid-column: 1 / -1; } .shape svg, .shape canvas, .plot canvas { height: 320px; } }
-  @media (max-width: 640px) { .alt ul { grid-template-columns: 1fr; } dl { gap: 24px; } dd { font-size: 48px; } }
-  @media (max-width: 480px) { .shape svg, .shape canvas, .plot canvas { height: 270px; } }
+  @media (max-width: 1100px) { .wrap { grid-template-columns: 6fr 5fr; } .txt { grid-column: 1 / -1; } .alt { grid-template-columns: 1fr; } .shape canvas, .shape svg { height: 460px; } }
+  @media (max-width: 700px) { .wrap { grid-template-columns: 1fr; } .shape canvas, .shape svg { height: 380px; } .alt ul { grid-template-columns: 1fr; } dl { gap: 24px; } dd { font-size: 48px; } }
 </style>

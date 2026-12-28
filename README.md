@@ -27,7 +27,7 @@ npm run build    # production build in dist/
 | "Why it matters" story: text and cited figures | `src/components/Story.astro` |
 | "Why it matters" story: 3D island | `src/scripts/island.ts` |
 | Live optimization demo (beam and building frame) | `src/components/Optimizer.astro`, `src/scripts/optimizer.ts` |
-| Live optimization demo: 3D building frame | `src/scripts/frame.ts` |
+| Live optimization demo: 3D beam and building | `src/scripts/model.ts` |
 | About page | `src/pages/about.astro` |
 | 3D girder on the research page | `src/scripts/girder.ts` |
 

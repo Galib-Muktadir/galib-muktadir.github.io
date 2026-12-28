@@ -29,8 +29,8 @@ export const beam: Problem = {
 };
 
 // ---- Building frame: least concrete in the beams and columns of a regular
-// concrete frame, 3 x 3 bays, under floor loads and a sideways load.
-export const FRAME = { storeys: 9, bays: 3, bay: 6000, height: 3200 };
+// concrete frame, 2 x 2 bays, under floor loads and a sideways load.
+export const FRAME = { storeys: 6, bays: 2, bay: 6500, height: 3200 };
 const FLOOR = 0.0126; // factored floor load, N/mm2
 const SIDE = 0.05; // sideways load as a share of the building's weight
 const E_CONCRETE = 24800, STRESS = 14, BEAM_K = 3.6, SWAY = 1 / 250;
@@ -48,7 +48,7 @@ const frameVolume = (g: Genes) => {
   return v;
 };
 
-const START = [850, 800, 750, 450, 800, 800, 750];
+const START = [800, 750, 700, 400, 800, 800, 750];
 
 /** Genes: column size low, middle and top; beam width; beam depth low, middle and top. */
 export const frame: Problem = {

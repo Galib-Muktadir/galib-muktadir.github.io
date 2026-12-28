@@ -26,11 +26,14 @@ export interface Steel {
   fits: boolean;
 }
 
-/** Strand pattern on a 50 mm grid. The middle two columns run up the web toward the ends. */
+/**
+ * Strand pattern on a 50 mm grid. The middle two columns run up the web toward the
+ * ends. They keep their order, lowest to highest, so that no strand crosses another.
+ */
 export function strands([h, , , , bb, tb, count, up]: Genes): Steel {
   const { cover, grid } = GIRDER;
   const raised: Steel['raised'] = [], straight: Steel['straight'] = [];
-  for (let i = 0; i < up / 2; i++) for (const x of [-grid / 2, grid / 2]) raised.push([x, cover + i * grid, h - 100 - i * grid]);
+  for (let i = 0; i < up / 2; i++) for (const x of [-grid / 2, grid / 2]) raised.push([x, cover + i * grid, h - 100 - (up / 2 - 1 - i) * grid]);
   const columns = Math.floor((bb / 2 - cover - grid * 1.5) / grid) + 1, rows = Math.floor((tb - 2 * cover + 10) / grid) + 1;
   for (let i = 0; i < (count - up) / 2; i++) {
     const row = Math.floor(i / Math.max(1, columns)), x = grid * 1.5 + (i % Math.max(1, columns)) * grid;
@@ -69,7 +72,7 @@ function check(g: Genes): Checked {
   ok &&= a <= tt * 1.2 && aps * STRAND.ultimate * (1 - (0.28 * c) / d) * (d - a / 2) >= moment(wu);
 
   // Shear: the stirrup spacing that each stretch of the girder needs.
-  const dv = Math.max(0.72 * h, 0.9 * d), rise = up * STRAND.area * STRAND.service * ((h - 100 - 50) / harp) * (up ? 1 : 0);
+  const dv = Math.max(0.72 * h, 0.9 * d), rise = up * STRAND.area * STRAND.service * ((h - 100 - GIRDER.cover - (up / 2 - 1) * GIRDER.grid) / harp);
   const spacing = STRETCHES.map((from) => {
     const vu = wu * (span / 2 - Math.max(from, dv)) / 0.9;
     if (vu > 0.25 * FC * tw * dv) return 0;

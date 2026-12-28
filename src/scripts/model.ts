@@ -70,7 +70,7 @@ function makeGirder() {
   return {
     // Concrete blocks 0 to 2, straight strands 3, raised strands 4, stirrups 5
     root, owner: [[1, 5], [0], [0], [1], [2], [2], [3], [4]], glow: [0, 0, 0, 0, 0, 0],
-    view: { width: 3.25, height: 2.5, middle: 0.72, lift: 0.34 },
+    view: { width: 3.8, height: 2.5, middle: 0.72, lift: 0.34 },
     build(g: Genes, glow: number[], goal: Genes) {
       const [h, bt, tt, tw, bb, tb] = g;
       [[bt, tt, h - tt / 2], [tw, h - tt - tb, tb + (h - tt - tb) / 2], [bb, tb, tb / 2]].forEach(([w, t, y], i) => {

@@ -45,13 +45,10 @@ Page addresses match the previous site (`/ongoing-work`, `/open-topics`, `/peopl
 
 ### Repository name and custom domain
 
-This repository is `Galib-Muktadir/galib-muktadir.github.io` (called `ecostructure-design` until 28 December 2026). GitHub treats a repository with this name as the account's main site and applies its custom domain to the account's other Pages sites, at `www.ecostructuredesign.com/<repository>/`. The BSDO site, `Galib-Muktadir/bsdo-demo`, is served that way at `/bsdo-demo/`.
+This repository is `Galib-Muktadir/galib-muktadir.github.io` (called `ecostructure-design` until 28 December 2026). GitHub treats a repository with this name as the account's main site and applies its custom domain to the account's other Pages sites, at `www.ecostructuredesign.com/<repository>/`.
 
-Please keep these as they are:
-
-- Do not rename this repository. The `/bsdo-demo/` address depends on its name.
+- Do not rename this repository.
 - Keep `www.ecostructuredesign.com` as the custom domain in **Pages** settings. The deploy workflow reads it from there, so no `CNAME` file is needed.
-- Do not create a page or folder called `bsdo-demo` here. It could conflict with the BSDO site's address.
-- Do not copy BSDO files into this repository. To link to that site, use `/bsdo-demo/`.
+- Do not give a page or folder here the same name as another repository that has a Pages site.
 
 The domain is registered at Squarespace. Its `www` CNAME record points to `galib-muktadir.github.io`, and `ecostructuredesign.com` without `www` is forwarded to `www`. If the custom domain is ever entered again, run the deploy workflow once afterwards.

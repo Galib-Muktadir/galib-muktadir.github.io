@@ -132,8 +132,11 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
   @media (max-width: 820px) {
     .two, .two.even { grid-template-columns: 1fr; }
     .hero { min-height: 0; padding-top: 92px; }
+    /* The still picture sits above the panel, with the river colour behind the panel. */
+    .scene :global(.poster) { height: 420px; }
+    .hero:not(.ready) .scene { background: linear-gradient(transparent 400px, #8abba4 400px); }
     .title .lead { font-size: 18px; }
-    .panel { margin-top: 330px; padding: 16px 18px; grid-template-columns: 1fr; }
+    .panel { margin-top: 390px; padding: 16px 18px; grid-template-columns: 1fr; }
   }
   @media (max-width: 480px) {  .panel dd { font-size: 24px; } }
 </style>

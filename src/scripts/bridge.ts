@@ -5,10 +5,9 @@ import * as THREE from 'three';
 
 const LENGTH = 120;
 const DECK_Y = 13;
-// Camera: how far away it stands, the height it looks at and how many metres it shows from bottom to top.
+// Camera: how far away it stands, and the lowest height it shows above the panel, in metres.
 const DISTANCE = 178;
-const AIM_Y = 25;
-const VIEW = 66;
+const LOWEST = -7;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const C = {
@@ -73,7 +72,7 @@ export function mountBridge(host: HTMLElement) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(C.sky, 150, 520);
-  const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW / 2 / DISTANCE)), 1, 1, 900);
+  const camera = new THREE.PerspectiveCamera(22, 1, 1, 900);
 
   scene.add(new THREE.HemisphereLight(0xf4f8ec, 0x6f8f63, 2.1));
   const sunLight = new THREE.DirectionalLight(0xfff0d2, 2.5);
@@ -121,16 +120,16 @@ export function mountBridge(host: HTMLElement) {
     m.rotation.y = x;
     scene.add(m);
   };
-  ([[-190, -250, 90, 74], [-95, -285, 84, 92], [15, -300, 100, 70], [110, -285, 86, 96], [210, -250, 90, 72]] as const).forEach(([x, z, r, h]) => hill(x, z, r, h, C.far));
+  ([[-190, -250, 90, 52], [-95, -285, 84, 66], [15, -300, 100, 50], [110, -285, 86, 68], [210, -250, 90, 52]] as const).forEach(([x, z, r, h]) => hill(x, z, r, h, C.far));
   ([[-150, -175, 60, 36], [-85, -190, 52, 30], [95, -185, 58, 36], [160, -170, 60, 42]] as const).forEach(([x, z, r, h]) => hill(x, z, r, h, C.mid));
 
   const sun = new THREE.Mesh(new THREE.CircleGeometry(17, 48), new THREE.MeshBasicMaterial({ color: C.sun, fog: false }));
-  sun.position.set(330, 96, -330);
+  sun.position.set(330, 52, -330);
   scene.add(sun);
 
   const clouds = new THREE.Group();
   const cloudMat = new THREE.MeshBasicMaterial({ color: C.cloud, fog: false });
-  ([[285, 74, 1], [372, 104, 0.9], [215, 58, 0.8], [-60, 44, 0.9]] as const).forEach(([x, y, s]) => {
+  ([[285, 38, 1], [372, 62, 0.9], [215, 48, 0.8], [-60, 60, 0.9]] as const).forEach(([x, y, s]) => {
     const g = new THREE.Group();
     ([[-9, 6], [0, 9], [10, 6.5]] as const).forEach(([cx, r]) => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28, 0, Math.PI), cloudMat);
@@ -187,7 +186,7 @@ export function mountBridge(host: HTMLElement) {
 
   // Wind turbines
   const rotors: THREE.Group[] = [];
-  ([[74, -74, 0.78], [100, -96, 0.98], [128, -78, 0.74]] as const).forEach(([x, z, s]) => {
+  ([[74, -74, 0.6], [100, -96, 0.74], [128, -78, 0.58]] as const).forEach(([x, z, s]) => {
     const g = new THREE.Group();
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 42, 10), mat(C.white, { flatShading: false }));
     tower.position.y = 21;
@@ -308,10 +307,11 @@ export function mountBridge(host: HTMLElement) {
   // Camera: slow pointer parallax and a limited horizontal drag; vertical swipes still scroll the page.
   let yaw = 0, yawTarget = 0, pitch = 0, pitchTarget = 0, dragX: number | null = null, dragYaw = 0;
   const aim = new THREE.Vector3();
+  let aimY = 25;
   const placeCamera = () => {
     const ang = -0.34 + yaw;
     camera.position.set(Math.sin(ang) * DISTANCE, 24 + pitch * 10, Math.cos(ang) * DISTANCE);
-    camera.lookAt(aim.set(0, AIM_Y, 0));
+    camera.lookAt(aim.set(0, aimY, 0));
     sun.quaternion.copy(camera.quaternion);
   };
   const resize = () => {
@@ -320,6 +320,11 @@ export function mountBridge(host: HTMLElement) {
     renderer.setSize(w, h, false);
     // Frame the bridge in the part of the scene above the panel; the river runs on behind it.
     const open = Math.max(200, h - (panel ? panel.offsetHeight + 24 : 0));
+    // Draw the bridge as large as the screen allows, with at least 42 m of height in view.
+    const pxPerMetre = Math.min(THREE.MathUtils.clamp(w / 160, 8.4, 10.5), open / 42);
+    const view = open / pxPerMetre;
+    aimY = LOWEST + view / 2;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(view / 2 / DISTANCE));
     camera.aspect = w / open;
     camera.setViewOffset(w, open, 0, 0, w, h);
     camera.updateProjectionMatrix();

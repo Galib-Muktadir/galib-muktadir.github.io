@@ -1,60 +1,60 @@
 ---
 // Live demonstration of design optimization. All numbers come from src/scripts/optimizer.ts.
 ---
-<section class="band dark opt" id="optimization" data-kind="beam">
+<section class="band dark opt" id="optimization" data-kind="girder">
   <div class="wrap">
     <div class="txt">
       <h2>One way of working, from bridges to buildings</h2>
       <div class="tabs" role="group" aria-label="Structure">
-        <button type="button" data-pick="beam" aria-pressed="true">Bridge beam</button>
+        <button type="button" data-pick="girder" aria-pressed="true">Bridge girder</button>
         <button type="button" data-pick="frame" aria-pressed="false">Building frame</button>
       </div>
-      <p class="on-beam">Watch a computer look for a leaner beam. It starts heavy, tries small changes, keeps the best and repeats. Every design it accepts resists the same bending as the solid beam behind it, at the same depth.</p>
+      <p class="on-girder">Watch a computer look for a leaner prestressed girder. It starts heavy, tries small changes, keeps the best and repeats. It shapes the concrete and the steel together: the strands in orange, some of them raised toward the end, and the stirrups in green.</p>
       <p class="on-frame">The same search, on a six-storey concrete frame. Watch the columns and beams slim down as it runs. Every design it accepts carries the floors and a sideways push, and sways no more than a set limit.</p>
       <dl>
         <div><dt>Designs tested</dt><dd data-tested>0</dd></div>
-        <div><dt>Less concrete than <span class="on-beam">the solid beam</span><span class="on-frame">the heavy first design</span></dt><dd data-saved>0%</dd></div>
+        <div><dt><span class="on-girder">Lower material cost</span><span class="on-frame">Less concrete</span> than the heavy first design</dt><dd data-saved>0%</dd></div>
       </dl>
       <button class="btn" type="button" data-run>Run it again</button>
     </div>
     <figure class="shape">
-      <canvas data-model role="img" aria-label="3D model of the best design found so far, inside a faint shell of the size it started from"></canvas>
-      <svg data-flat class="off" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Outline of the best design found so far"><path d="" fill="#efe3cc" /></svg>
-      <figcaption><span data-which>Best design so far</span>, inside a faint shell of <span class="on-beam">the solid beam</span><span class="on-frame">the first design</span>. Yellow parts have just changed. Drag to turn it.</figcaption>
+      <canvas data-model role="img" aria-label="3D model of the best design found so far, with an outline of the size it started from"></canvas>
+      <svg data-flat class="off" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Outline of the best design found so far"></svg>
+      <figcaption><span data-which>Best design so far</span><span class="on-girder">, from the girder end to mid-span. Dashed lines show the first design. Length is drawn at one quarter.</span><span class="on-frame">, inside a faint shell of the first design.</span> Yellow parts have just changed. Drag to turn it.</figcaption>
     </figure>
     <div class="side">
-      <figure class="plot"><canvas data-plot aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means less concrete.<br /><i class="ok"></i>passes the checks <i class="no"></i>fails</figcaption></figure>
+      <figure class="plot"><canvas data-plot aria-hidden="true"></canvas><figcaption>Each dot is one design. Lower means <span class="on-girder">lower material cost</span><span class="on-frame">less concrete</span>.<br /><i class="ok"></i>passes the checks <i class="no"></i>fails</figcaption></figure>
       <table>
-        <caption class="sr">Sizes in the first design and now, in millimetres</caption>
-        <thead><tr><th scope="col">Size, mm</th><td aria-hidden="true"></td><th scope="col">First</th><th scope="col">Now</th></tr></thead>
+        <caption class="sr">Sizes in the first design and now</caption>
+        <thead><tr><th scope="col">mm, or number</th><td aria-hidden="true"></td><th scope="col">First</th><th scope="col">Now</th></tr></thead>
         <tbody data-sizes></tbody>
       </table>
     </div>
     <div class="alt">
       <div>
         <h3>More than one good answer</h3>
-        <p>The leanest design is not always the easiest to build. A good search also returns different designs that use only a little more, so the engineer has a real choice. Select one to see it above.</p>
+        <p>The leanest design is not always the easiest to build. A good search also returns different designs that need only a little more, so the engineer has a real choice. Select one to see it above.</p>
       </div>
       <ul data-alt aria-label="The leanest design and two different ones"></ul>
     </div>
-    <p class="note soft on-beam">A teaching example that checks bending only. Real girders must also satisfy shear, cracking, stability, prestress and construction limits, which is what our research frameworks are for.</p>
+    <p class="note soft on-girder">A teaching example for one 30 m girder. It checks stresses, bending strength and shear with simplified formulas and trial prices, and the first design is deliberately heavy, so this is not a savings figure for a real bridge. Real girders must also satisfy limits on deflection, end cracking, stability and handling, which is what our research frameworks are for.</p>
     <p class="note soft on-frame">A teaching example with simplified hand-calculation checks. The first design is deliberately heavy, so this is not a savings figure for a real building. Real frames must pass every rule of the design code, including earthquake detailing, and be approved by a licensed engineer.</p>
   </div>
 </section>
 <script>
-  import { alternatives, beam, frame, FRAME, optimize, SOLID, zone, type Design, type Generation, type Genes } from '../scripts/optimizer';
+  import { alternatives, frame, FRAME, girder, optimize, strands, stirrups, zone, type Design, type Generation, type Genes } from '../scripts/optimizer';
   import type { Kind } from '../scripts/model';
   const root = document.querySelector<HTMLElement>('.opt');
   if (root) {
     const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const canvas = q<HTMLCanvasElement>('[data-plot]'), ctx = canvas.getContext('2d')!;
-    const flat = q<SVGElement>('[data-flat]'), rows = q('[data-sizes]'), tested = q('[data-tested]'), saved = q('[data-saved]'), list = q('[data-alt]');
+    const flat = q<SVGElement>('[data-flat]'), rows = q<HTMLElement>('[data-sizes]'), tested = q('[data-tested]'), saved = q('[data-saved]'), list = q('[data-alt]');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const kinds = {
-      beam: { problem: beam, seed: 5, top: 1.3, bottom: 0.45, label: 'Solid beam', box: '-420 -60 840 1320', parts: ['Top flange width', 'Top flange depth', 'Web width', 'Bottom flange width', 'Bottom flange depth'] },
-      frame: { problem: frame, seed: 5, top: 1.05, bottom: 0.35, label: 'First design', box: '-800 -600 14600 20400', parts: ['Columns, low', 'Columns, middle', 'Columns, top', 'Beam width', 'Beam depth, low', 'Beam depth, middle', 'Beam depth, top'] },
+      girder: { problem: girder, seed: 5, top: 1.15, bottom: 0.5, box: '-560 -40 1120 1680', unit: 'cost', parts: ['Depth', 'Top flange width', 'Top flange depth', 'Web width', 'Bottom flange width', 'Bottom flange depth', 'Strands', 'Raised strands', 'End stirrup spacing'] },
+      frame: { problem: frame, seed: 5, top: 1.05, bottom: 0.35, box: '-800 -600 14600 20400', unit: 'concrete', parts: ['Columns, low', 'Columns, middle', 'Columns, top', 'Beam width', 'Beam depth, low', 'Beam depth, middle', 'Beam depth, top'] },
     };
-    let kind: Kind = 'beam', run: Generation[] = [], shown = 0, timer = 0;
+    let kind: Kind = 'girder', run: Generation[] = [], shown = 0, timer = 0;
     let show3d: ((kind: Kind, genes: Genes, jump?: boolean) => void) | undefined;
     const random = () => {
       const k = kinds[kind];
@@ -63,9 +63,11 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-    const outline = ([bt, tt, tw, bb, tb]: Genes) => {
-      const h = SOLID.h, a = bt / 2, w = tw / 2, b = bb / 2;
-      return `M${-a} 0H${a}V${tt}H${w}V${h - tb}H${b}V${h}H${-b}V${h - tb}H${-w}V${tt}H${-a}Z`;
+    /** Mid-span section of the girder, standing on the same line whatever its depth. */
+    const section = (g: Genes) => {
+      const [h, bt, tt, tw, bb, tb] = g, y = girder.high[0] - h, a = bt / 2, w = tw / 2, b = bb / 2, { straight, raised } = strands(g);
+      const dots = [...straight, ...raised].map(([x, up]) => `<circle cx="${x}" cy="${y + h - up}" r="17"/>`).join('');
+      return `<path d="M${-a} ${y}H${a}V${y + tt}H${w}V${y + h - tb}H${b}V${y + h}H${-b}V${y + h - tb}H${-w}V${y + tt}H${-a}Z"/>${dots}`;
     };
     /** Front view of the frame, for the small drawings of the alternatives. */
     const elevation = (g: Genes) => {
@@ -76,34 +78,33 @@
         for (let i = 0; i <= bays; i++) d += `M${i * bay - c / 2} ${y}h${c}v${height}h${-c}z`;
         d += `M0 ${y}H${bays * bay}v${g[4 + zone(s)]}H0z`;
       }
-      return d;
+      return `<path d="${d}"/>`;
     };
-    const sizes = (g: Genes) => {
-      return kind === 'beam'
-        ? `Flanges ${mm(g[0])} and ${mm(g[3])} mm wide, ${mm(g[1])} and ${mm(g[4])} mm thick`
-        : `Columns ${g[0]} to ${g[2]} mm, beams ${Math.max(g[4], g[5], g[6])} to ${Math.min(g[4], g[5], g[6])} mm deep`;
-    };
+    const picture = (g: Genes) => `<svg viewBox="${kinds[kind].box}" aria-hidden="true">${kind === 'girder' ? section(g) : elevation(g)}</svg>`;
+    /** The numbers in the table: the genes, and for the girder the stirrup spacing they lead to. */
+    const values = (g: Genes) => (kind === 'girder' ? [...g, stirrups(g)[0]] : g);
+    const sizes = (g: Genes) => kind === 'girder'
+      ? `${g[0]} mm deep, ${g[6]} strands, ${g[1]} mm top and ${g[4]} mm bottom flange`
+      : `Columns ${g[0]} to ${g[2]} mm, beams ${Math.max(g[4], g[5], g[6])} to ${Math.min(g[4], g[5], g[6])} mm deep`;
     const drawSizes = (g: Genes) => {
-      const { problem, parts } = kinds[kind], most = Math.max(...problem.high);
-      if (rows.childElementCount !== parts.length || rows.firstElementChild!.firstElementChild!.textContent !== parts[0]) {
-        rows.innerHTML = parts.map((p, i) => `<tr><th scope="row">${p}</th><td aria-hidden="true"><b style="width:${(problem.start[i] / most) * 100}%"></b><b></b></td><td>${problem.start[i]}</td><td></td></tr>`).join('');
+      const { problem, parts } = kinds[kind], first = values(problem.start), now = values(g);
+      const share = (i: number, v: number) => `${Math.min(100, (v / (problem.high[i] ?? 450)) * 100)}%`;
+      if (rows.dataset.kind !== kind) {
+        rows.dataset.kind = kind;
+        rows.innerHTML = parts.map((p, i) => `<tr><th scope="row">${p}</th><td aria-hidden="true"><b style="width:${share(i, first[i])}"></b><b></b></td><td>${first[i]}</td><td></td></tr>`).join('');
       }
       [...rows.children].forEach((row, i) => {
-        const text = String(mm(g[i])), cell = row.lastElementChild!;
+        const text = String(now[i]), cell = row.lastElementChild!;
         if (cell.textContent && cell.textContent !== text && !still) cell.animate([{ backgroundColor: '#8a7415' }, { backgroundColor: 'transparent' }], 900);
         cell.textContent = text;
-        row.querySelector<HTMLElement>('b:last-child')!.style.width = `${(g[i] / most) * 100}%`;
+        row.querySelector<HTMLElement>('b:last-child')!.style.width = share(i, now[i]);
       });
     };
-    const mm = (v: number) => Math.round(v / 5) * 5;
     const drawAlternatives = () => {
       const designs = alternatives(kinds[kind].problem, run);
       list.innerHTML = designs.map((d) => {
         const more = (d.ratio / designs[0].ratio - 1) * 100;
-        const picture = kind === 'beam'
-          ? `<svg viewBox="-420 -20 840 1240" aria-hidden="true"><path d="${outline(d.genes)}"/></svg>`
-          : `<svg viewBox="-800 -200 14600 19600" aria-hidden="true"><path fill-rule="nonzero" d="${elevation(d.genes)}"/></svg>`;
-        return `<li><button type="button">${picture}<span><strong>${more < 0.5 ? 'Leanest' : `+${more.toFixed(0)}% concrete`}</strong>${sizes(d.genes)}</span></button></li>`;
+        return `<li><button type="button">${picture(d.genes)}<span><strong>${more < 0.5 ? 'Leanest' : `+${more.toFixed(0)}% ${kinds[kind].unit}`}</strong>${sizes(d.genes)}</span></button></li>`;
       }).join('');
       list.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
         clearInterval(timer);
@@ -112,7 +113,7 @@
       }));
     };
     const draw = (picked?: Design) => {
-      const { top, bottom, label } = kinds[kind];
+      const { top, bottom } = kinds[kind];
       const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio, 2);
       canvas.width = w * r; canvas.height = h * r;
       ctx.scale(r, r);
@@ -130,13 +131,13 @@
       for (let g = 0; g <= shown; g++) ctx.lineTo(x(g), y(Math.min(run[g].best.ratio, top)));
       ctx.stroke();
       ctx.fillStyle = '#f3f7ee'; ctx.font = '600 15px Barlow, sans-serif';
-      ctx.textAlign = 'right'; ctx.fillText(label, w - right, y(1) + (kind === 'beam' ? -9 : 20));
+      ctx.textAlign = 'right'; ctx.fillText('First design', w - right, y(1) + 20);
       const best = picked ?? run[shown].best;
       show3d?.(kind, best.genes);
       drawSizes(best.genes);
       if (!flat.classList.contains('off')) {
         flat.setAttribute('viewBox', kinds[kind].box);
-        flat.firstElementChild!.setAttribute('d', kind === 'beam' ? outline(best.genes) : elevation(best.genes));
+        flat.innerHTML = kind === 'girder' ? section(best.genes) : elevation(best.genes);
       }
       q('[data-which]').textContent = picked && picked !== run[shown].best ? 'An alternative' : 'Best design so far';
       tested.textContent = run[shown].tested.toLocaleString('en');
@@ -157,10 +158,10 @@
       play();
     }));
     q('[data-run]').addEventListener('click', play);
-    run = optimize(beam, random); shown = run.length - 1;
+    run = optimize(girder, random); shown = run.length - 1;
     drawAlternatives();
     new ResizeObserver(() => draw()).observe(canvas);
-    kinds.beam.seed = 5;
+    kinds.girder.seed = 5;
     // Load the 3D model shortly before it scrolls into view, then start the run.
     const near = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return;
@@ -178,7 +179,7 @@
   }
 </script>
 <style>
-  [data-kind='beam'] .on-frame, [data-kind='frame'] .on-beam { display: none; }
+  [data-kind='girder'] .on-frame, [data-kind='frame'] .on-girder { display: none; }
   .wrap { display: grid; grid-template-columns: 5.4fr 6fr 4.6fr; gap: 28px clamp(24px, 2.8vw, 44px); align-items: center; }
   .txt { align-self: center; }
   .txt > p { font-size: 19px; margin: 0 0 26px; }
@@ -195,6 +196,8 @@
   .shape canvas, .shape svg { display: block; width: 100%; height: 520px; }
   .shape canvas { cursor: grab; touch-action: pan-y; }
   .shape [hidden], .shape .off { display: none; }
+  .shape svg { fill: #efe3cc; }
+  .shape svg :global(circle), .alt :global(circle) { fill: #d4531a; }
   .plot canvas { display: block; width: 100%; height: 230px; }
   table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; margin-top: 20px; font-variant-numeric: tabular-nums; }
   table :global(th) { text-align: left; font-weight: 400; color: #d9e5d8; padding: 5px 0; }

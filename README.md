@@ -26,15 +26,15 @@ npm run build    # production build in dist/
 | 3D bridge on the home page | `src/scripts/bridge.ts` |
 | "Why it matters" story: text and cited figures | `src/components/Story.astro` |
 | "Why it matters" story: 3D island | `src/scripts/island.ts` |
-| Live optimization demo (beam and building frame) | `src/components/Optimizer.astro`, `src/scripts/optimizer.ts` |
-| Live optimization demo: 3D beam and building | `src/scripts/model.ts` |
+| Live optimization demo (girder and building frame) | `src/components/Optimizer.astro`, `src/scripts/optimizer.ts` |
+| Live optimization demo: 3D girder and building | `src/scripts/model.ts` |
 | About page | `src/pages/about.astro` |
 | 3D girder on the research page | `src/scripts/girder.ts` |
 
 The build stops with a clear message if an entry is missing a required field (`src/content.config.ts`).
 
 The 3D models are simplified illustrations, not design tools: girder depth is taken as span ÷ 20, and bending is exaggerated.
-The optimization demo is a teaching example: the beam checks bending only, and the building frame uses simplified hand-calculation checks. Every figure in the story links to its source; keep it that way when you change one.
+The optimization demo is a teaching example: both the girder and the building frame use simplified hand-calculation checks and trial prices. Every figure in the story links to its source; keep it that way when you change one.
 `src/assets/brand/bridge.jpg` is a still of the bridge, shown while the 3D scene loads or where WebGL is unavailable. Retake it after a visible change to the scene.
 
 ## Publishing

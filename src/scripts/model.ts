@@ -1,54 +1,110 @@
-// The optimization demo in 3D: the bridge beam and the building frame, drawn to
-// scale while the search changes them. A part that has just changed lights up, and
-// a faint shell shows the size it started from.
+// The optimization demo in 3D: the bridge girder with its steel, and the building
+// frame, while the search changes them. A part that has just changed lights up, and
+// an outline or faint shell shows the size it started from. Sections are to scale.
+// The girder's length is drawn at a quarter of it, and its steel a little thicker.
 import * as THREE from 'three';
-import { FRAME, frame, SOLID, zone, type Genes } from './optimizer';
+import { FRAME, frame, GIRDER, girder, strands, STRETCHES, stirrups, zone, type Genes } from './optimizer';
 
 const M = 1 / 1000; // millimetres to metres
-const SAND = new THREE.Color(0xefe3cc), LEAF = new THREE.Color(0xa9cf76), SUN = new THREE.Color(0xffc400);
+const SAND = new THREE.Color(0xefe3cc), LEAF = new THREE.Color(0xa9cf76), SUN = new THREE.Color(0xffc400), STEEL = new THREE.Color(0xff7a3d), TIE = new THREE.Color(0x8fd0b4);
 const LINES = FRAME.bays + 1, SPAN = FRAME.bays * FRAME.bay * M, RISE = FRAME.height * M, TALL = FRAME.storeys * RISE;
-const LENGTH = 3.4; // metres of beam shown
 
-export type Kind = 'beam' | 'frame';
+export type Kind = 'girder' | 'frame';
 
-/** Corners of the beam section, clockwise from the top left, in metres. */
-const corners = ([bt, tt, tw, bb, tb]: Genes): [number, number][] => {
-  const h = SOLID.h * M, a = (bt * M) / 2, w = (tw * M) / 2, b = (bb * M) / 2, t = h - tt * M, u = tb * M;
-  return [[-a, h], [a, h], [a, t], [w, t], [w, u], [b, u], [b, 0], [-b, 0], [-b, u], [-w, u], [-w, t], [-a, t]];
+const SHRINK = 0.25; // how much of the girder's length is drawn
+const HALF = (GIRDER.span / 2) * M * SHRINK; // from the girder end to mid-span
+
+/** Corners of the girder section, clockwise from the top left, in metres. */
+const corners = ([h, bt, tt, tw, bb, tb]: Genes): [number, number][] => {
+  const top = h * M, a = (bt * M) / 2, w = (tw * M) / 2, b = (bb * M) / 2, t = top - tt * M, u = tb * M;
+  return [[-a, top], [a, top], [a, t], [w, t], [w, u], [b, u], [b, 0], [-b, 0], [-b, u], [-w, u], [-w, t], [-a, t]];
 };
 
-function makeBeam() {
+/** Lines around both ends of the girder and along its corners. */
+function outline(material: THREE.LineBasicMaterial) {
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), material);
+  const at = new THREE.BufferAttribute(new Float32Array(12 * 6 * 3), 3);
+  lines.geometry.setAttribute('position', at);
+  lines.frustumCulled = false;
+  const set = (g: Genes) => {
+    const c = corners(g), z = HALF / 2;
+    let n = 0;
+    c.forEach(([x, y], i) => {
+      const [p, q] = c[(i + 1) % c.length];
+      for (const v of [[x, y, z], [p, q, z], [x, y, -z], [p, q, -z], [x, y, z], [x, y, -z]]) at.setXYZ(n++, v[0], v[1], v[2]);
+    });
+    at.needsUpdate = true;
+  };
+  return { lines, set };
+}
+
+function makeGirder() {
   const root = new THREE.Group();
-  // Three blocks (top flange, web, bottom flange), so that each can light up.
+  // See-through concrete in three blocks (top flange, web, bottom flange), so that each can light up.
   const box = new THREE.BoxGeometry(1, 1, 1);
-  const parts = [0, 1, 2].map(() => new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: SAND, roughness: 0.85 })));
-  const edge = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5e6a55 }));
-  edge.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 3 * 6), 3));
-  edge.frustumCulled = false;
-  const solid = new THREE.BoxGeometry(SOLID.b * M, SOLID.h * M, LENGTH + 0.02);
-  const shell = new THREE.Mesh(solid, new THREE.MeshBasicMaterial({ color: 0x9cc4ae, transparent: true, opacity: 0.2, depthWrite: false }));
-  const rim = new THREE.LineSegments(new THREE.EdgesGeometry(solid), new THREE.LineDashedMaterial({ color: 0xbfe0cd, dashSize: 0.07, gapSize: 0.05 }));
-  rim.computeLineDistances();
-  shell.position.y = rim.position.y = (SOLID.h * M) / 2;
-  root.add(...parts, edge, shell, rim);
-  // Gene index -> the block it shapes
-  const owner = [0, 0, 1, 2, 2];
+  const parts = [0, 1, 2].map(() => new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: SAND, roughness: 0.9, transparent: true, opacity: 0.3, depthWrite: false })));
+  const edge = outline(new THREE.LineBasicMaterial({ color: 0xf3f7ee, transparent: true, opacity: 0.85 }));
+  const first = outline(new THREE.LineDashedMaterial({ color: 0x9cc4ae, dashSize: 0.06, gapSize: 0.05, transparent: true, opacity: 0.75 }));
+  first.set(girder.start);
+  first.lines.computeLineDistances();
+
+  const steel = new THREE.MeshStandardMaterial({ color: STEEL, roughness: 0.5 }), raisedSteel = steel.clone();
+  const rod = new THREE.CylinderGeometry(0.0125, 0.0125, 1, 7);
+  const straight = new THREE.InstancedMesh(rod, steel, girder.high[6]), raised = new THREE.InstancedMesh(rod, raisedSteel, girder.high[7] * 2);
+  const ties = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: TIE }));
+  const tieAt = new THREE.BufferAttribute(new Float32Array((GIRDER.span / 2 / 50) * 8 * 3), 3);
+  ties.geometry.setAttribute('position', tieAt);
+  for (const mesh of [straight, raised, ties]) mesh.frustumCulled = false;
+  root.add(...parts, first.lines, edge.lines, straight, raised, ties);
+
+  const from = new THREE.Vector3(), to = new THREE.Vector3(), way = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), size = new THREE.Vector3(1, 1, 1);
+  /** Distance from the girder end, in millimetres, to the drawing. The end faces the viewer. */
+  const along = (mm: number) => HALF / 2 - mm * M * SHRINK;
+  const bar = (mesh: THREE.InstancedMesh, i: number, x: number, y1: number, z1: number, y2: number, z2: number) => {
+    from.set(x, y1, z1); to.set(x, y2, z2);
+    way.subVectors(to, from);
+    size.y = way.length();
+    mesh.setMatrixAt(i, at.compose(from.add(to).multiplyScalar(0.5), turn.setFromUnitVectors(up, way.normalize()), size));
+  };
   return {
-    root, owner, glow: [0, 0, 0], view: { width: 2.95, height: 2.3, middle: 0.6, lift: 0.36 },
-    build(g: Genes, glow: number[]) {
-      const h = SOLID.h, sizes = [[g[0], g[1], h - g[1] / 2], [g[2], h - g[1] - g[4], g[4] + (h - g[1] - g[4]) / 2], [g[3], g[4], g[4] / 2]];
-      sizes.forEach(([w, t, y], i) => {
-        parts[i].scale.set(w * M, t * M, LENGTH);
+    // Concrete blocks 0 to 2, straight strands 3, raised strands 4, stirrups 5
+    root, owner: [[1, 5], [0], [0], [1], [2], [2], [3], [4]], glow: [0, 0, 0, 0, 0, 0],
+    view: { width: 3.25, height: 2.5, middle: 0.72, lift: 0.34 },
+    build(g: Genes, glow: number[], goal: Genes) {
+      const [h, bt, tt, tw, bb, tb] = g;
+      [[bt, tt, h - tt / 2], [tw, h - tt - tb, tb + (h - tt - tb) / 2], [bb, tb, tb / 2]].forEach(([w, t, y], i) => {
+        parts[i].scale.set(w * M, t * M, HALF);
         parts[i].position.y = y * M;
         parts[i].material.color.lerpColors(SAND, SUN, glow[i]);
+        parts[i].material.opacity = 0.3 + glow[i] * 0.2;
       });
-      const c = corners(g), at = edge.geometry.getAttribute('position') as THREE.BufferAttribute, z = LENGTH / 2 + 0.004;
+      edge.set(g);
+
+      const pattern = strands(goal), end = along(0), middle = along(GIRDER.span / 2), harp = along(GIRDER.harp);
+      pattern.straight.forEach(([x, y], i) => bar(straight, i, x * M, y * M, end, y * M, middle));
+      pattern.raised.forEach(([x, low, high], i) => {
+        bar(raised, i * 2, x * M, (high + h - goal[0]) * M, end, low * M, harp);
+        bar(raised, i * 2 + 1, x * M, low * M, harp, low * M, middle);
+      });
+      straight.count = pattern.straight.length;
+      raised.count = pattern.raised.length * 2;
+      straight.instanceMatrix.needsUpdate = raised.instanceMatrix.needsUpdate = true;
+      steel.color.lerpColors(STEEL, SUN, glow[3]);
+      raisedSteel.color.lerpColors(STEEL, SUN, glow[4]);
+
+      const spacing = stirrups(goal), w = (tw / 2 - 28) * M, low = 35 * M, high = (h - 35) * M;
       let n = 0;
-      c.forEach(([x, y], i) => {
-        const [p, q] = c[(i + 1) % c.length];
-        for (const v of [[x, y, z], [p, q, z], [x, y, -z], [p, q, -z], [x, y, z], [x, y, -z]]) at.setXYZ(n++, v[0], v[1], v[2]);
+      STRETCHES.forEach((start, i) => {
+        const stop = STRETCHES[i + 1] ?? GIRDER.span / 2;
+        for (let mm = start + spacing[i] / 2; mm < stop; mm += Math.max(spacing[i], 50)) {
+          const z = along(mm);
+          for (const [x, y] of [[-w, low], [-w, high], [-w, high], [w, high], [w, high], [w, low], [w, low], [-w, low]]) tieAt.setXYZ(n++, x, y, z);
+        }
       });
-      at.needsUpdate = true;
+      ties.geometry.setDrawRange(0, n);
+      tieAt.needsUpdate = true;
+      ties.material.color.lerpColors(TIE, SUN, glow[5]);
     },
   };
 }
@@ -96,7 +152,7 @@ function makeFrame() {
   return {
     root, glow: [0, 0, 0, 0, 0, 0], view: { width: 23, height: TALL + 6.5, middle: TALL / 2 - 0.9, lift: 0.26 },
     // Column thirds light parts 0 to 2, beam depths 3 to 5. Beam width lights all beams.
-    owner: [0, 1, 2, -1, 3, 4, 5],
+    owner: [[0], [1], [2], [3, 4, 5], [3], [4], [5]],
     build: (g: Genes, glow: number[]) => fill(real, g, glow),
   };
 }
@@ -114,11 +170,11 @@ export function mountModel(canvas: HTMLCanvasElement) {
   const key = new THREE.DirectionalLight(0xfff1d6, 2.6);
   key.position.set(-14, 22, 30);
   scene.add(key);
-  const models = { beam: makeBeam(), frame: makeFrame() };
-  scene.add(models.beam.root, models.frame.root);
+  const models = { girder: makeGirder(), frame: makeFrame() };
+  scene.add(models.girder.root, models.frame.root);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let kind: Kind = 'beam', now: Genes | undefined, goal: Genes = [];
+  let kind: Kind = 'girder', now: Genes | undefined, goal: Genes = [];
   let time = 0, drag = 0, grabbed: number | undefined, visible = false, raf = 0, last = 0;
 
   const draw = () => {
@@ -132,14 +188,14 @@ export function mountModel(canvas: HTMLCanvasElement) {
       camera.updateProjectionMatrix();
     }
     const model = models[kind], { width, height, middle, lift } = model.view;
-    models.beam.root.visible = kind === 'beam';
+    models.girder.root.visible = kind === 'girder';
     models.frame.root.visible = kind === 'frame';
-    model.build(now, model.glow);
+    model.build(now, model.glow, goal);
     const reach = Math.max(width / camera.aspect, height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
     camera.position.set(0, middle + reach * lift, reach);
     camera.lookAt(0, middle, 0);
-    // The beam swings gently so that its section stays in view; the building goes around.
-    model.root.rotation.y = drag + (kind === 'beam' ? -0.6 + Math.sin(time * 0.35) * 0.2 : 0.5 + time * 0.1);
+    // The girder swings gently so that its end stays in view; the building goes around.
+    model.root.rotation.y = drag + (kind === 'girder' ? -0.8 + Math.sin(time * 0.35) * 0.22 : 0.5 + time * 0.1);
     renderer.render(scene, camera);
   };
   const tick = (t: number) => {
@@ -169,10 +225,7 @@ export function mountModel(canvas: HTMLCanvasElement) {
       model.glow.fill(0);
     } else {
       genes.forEach((v, i) => {
-        if (Math.abs(v - goal[i]) < (next === 'beam' ? 12 : 1)) return;
-        const part = model.owner[i];
-        if (part >= 0) model.glow[part] = 1;
-        else for (let p = 3; p < 6; p++) model.glow[p] = 1;
+        if (Math.abs(v - goal[i]) >= 1) for (const part of model.owner[i]) model.glow[part] = 1;
       });
     }
     kind = next;

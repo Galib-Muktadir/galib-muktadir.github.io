@@ -38,8 +38,16 @@
     ]
   },
   {
-    "id": "yasin",
+    "id": "shazid-ul-alam-shishir",
     "order": 3,
+    "name": "Shazid-Ul Alam Shishir",
+    "group": "Core research team",
+    "photo": "../assets/people/shazid-ul-alam-shishir.jpg",
+    "links": []
+  },
+  {
+    "id": "yasin",
+    "order": 4,
     "name": "Md. Yasin",
     "group": "Core research team",
     "photo": "../assets/people/yasin.jpg",
@@ -47,7 +55,7 @@
   },
   {
     "id": "wakil-ahmed",
-    "order": 4,
+    "order": 5,
     "name": "Wakil Ahmed",
     "group": "Core research team",
     "photo": "../assets/people/wakil-ahmed.jpg",
@@ -64,7 +72,7 @@
   },
   {
     "id": "khan-abid-ahsan",
-    "order": 5,
+    "order": 6,
     "name": "Khan Abid Ahsan",
     "group": "Core research team",
     "photo": "../assets/people/khan-abid-ahsan.jpg",
@@ -89,7 +97,7 @@
   },
   {
     "id": "syed-uz-zaman",
-    "order": 6,
+    "order": 7,
     "name": "Md. Syed-Uz-Zaman",
     "group": "Core research team",
     "photo": "../assets/people/syed-uz-zaman.jpg",
@@ -97,7 +105,7 @@
   },
   {
     "id": "razesh-kanti-sarkar",
-    "order": 7,
+    "order": 8,
     "name": "Razesh Kanti Sarkar",
     "group": "Core research team",
     "photo": "../assets/people/razesh-kanti-sarkar.jpg",
@@ -105,7 +113,7 @@
   },
   {
     "id": "nahid-hossain",
-    "order": 8,
+    "order": 9,
     "name": "Md. Nahid Hossain",
     "group": "Core research team",
     "photo": "../assets/people/nahid-hossain.jpg",
@@ -113,7 +121,7 @@
   },
   {
     "id": "raisul-islam-shuvo",
-    "order": 9,
+    "order": 10,
     "name": "Raisul Islam Shuvo",
     "group": "Core research team",
     "photo": "../assets/people/raisul-islam-shuvo.jpg",
@@ -134,7 +142,7 @@
   },
   {
     "id": "jarin-tasnim-heia",
-    "order": 10,
+    "order": 11,
     "name": "Jarin Tasnim Heia",
     "group": "Core research team",
     "photo": "../assets/people/jarin-tasnim-heia.jpg",
@@ -155,7 +163,7 @@
   },
   {
     "id": "nurul-absar",
-    "order": 11,
+    "order": 12,
     "name": "Md. Nurul Absar",
     "group": "Core research team",
     "photo": "../assets/people/nurul-absar.jpg",
@@ -177,14 +185,6 @@
         "url": "https://sites.google.com/view/absarbd/home"
       }
     ]
-  },
-  {
-    "id": "shazid-ul-alam-shishir",
-    "order": 12,
-    "name": "Shazid-Ul Alam Shishir",
-    "group": "Core research team",
-    "photo": "../assets/people/shazid-ul-alam-shishir.jpg",
-    "links": []
   },
   {
     "id": "tanvir-ahmed-khan",

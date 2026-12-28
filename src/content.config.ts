@@ -48,6 +48,7 @@ const projects = defineCollection({
 const talks = defineCollection({
   loader: file('src/data/talks.json'),
   schema: z.object({
+    area: z.enum(['tutorials', 'talks']),
     order: z.number(),
     title: z.string(),
     kind: z.string(),

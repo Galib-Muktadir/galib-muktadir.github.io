@@ -20,7 +20,7 @@ npm run build    # production build in dist/
 | People | `src/data/people.json`, photos in `src/assets/people/` |
 | Research projects | `src/content/projects/*.md` |
 | Open topics | `src/content/topics/*.md` |
-| Talks and courses | `src/data/talks.json` |
+| Tutorials and talks | `src/data/talks.json` (`area` says which of the two) |
 | Contact name, email, tagline, menu | `src/lib/site.ts` |
 | Colours and type | `src/styles/global.css` |
 | 3D bridge on the home page | `src/scripts/bridge.ts` |
@@ -42,7 +42,7 @@ The optimization demo is a teaching example: the beam checks bending only, and t
 A push to `main` runs `.github/workflows/deploy.yml`, which publishes to GitHub Pages. In the repository settings, set **Pages > Source** to **GitHub Actions** first.
 Until the site is served from `www.ecostructuredesign.com`, its pages ask search engines not to index them.
 
-Page addresses match the previous site (`/ongoing-work`, `/open-topics`, `/people`, `/talks/...`), so existing links keep working.
+Page addresses match the previous site (`/ongoing-work`, `/open-topics`, `/people`, `/talks/...`), so existing links keep working. Pages that moved from Talks to Tutorials forward to their new address (`astro.config.mjs`).
 
 ### Repository name and custom domain
 

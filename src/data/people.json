@@ -179,8 +179,16 @@
     ]
   },
   {
-    "id": "tanvir-ahmed-khan",
+    "id": "shazid-ul-alam-shishir",
     "order": 12,
+    "name": "Shazid-Ul Alam Shishir",
+    "group": "Core research team",
+    "photo": "../assets/people/shazid-ul-alam-shishir.jpg",
+    "links": []
+  },
+  {
+    "id": "tanvir-ahmed-khan",
+    "order": 13,
     "name": "Tanvir Ahmed Khan",
     "group": "Student researchers",
     "photo": "../assets/people/tanvir-ahmed-khan.jpg",
@@ -197,7 +205,7 @@
   },
   {
     "id": "abu-tamjid-ahmed",
-    "order": 13,
+    "order": 14,
     "name": "Abu Tamjid Ahmed",
     "group": "Student researchers",
     "note": "Fall 21 Batch, AUST",
@@ -206,7 +214,7 @@
   },
   {
     "id": "asif-mahamud",
-    "order": 14,
+    "order": 15,
     "name": "Asif Mahamud",
     "group": "Student researchers",
     "note": "Fall 21 Batch, AUST",
@@ -215,7 +223,7 @@
   },
   {
     "id": "ruhul-amin",
-    "order": 15,
+    "order": 16,
     "name": "Md. Ruhul Amin",
     "group": "Student researchers",
     "note": "Fall 21 Batch, AUST",

@@ -43,7 +43,12 @@
     "name": "Shazid-Ul Alam Shishir",
     "group": "Core research team",
     "photo": "../assets/people/shazid-ul-alam-shishir.jpg",
-    "links": []
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/shazid-ul-alam/"
+      }
+    ]
   },
   {
     "id": "yasin",

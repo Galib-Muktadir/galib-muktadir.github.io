@@ -54,8 +54,9 @@ const talks = defineCollection({
     kind: z.string(),
     summary: z.string(),
     playlist: z.string().optional(),
+    // The page adds videos that joined the playlist after the ones listed here.
+    followPlaylist: z.boolean().default(false),
     note: z.string().optional(),
-    // Leave empty to show the whole YouTube playlist in one player, which picks up new videos by itself.
     sections: z.array(
       z.object({
         title: z.string(),

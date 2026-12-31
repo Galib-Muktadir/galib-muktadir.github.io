@@ -6,9 +6,24 @@
     "title": "Galib's 50: How Structures Stand",
     "kind": "Video series",
     "summary": "A series that explains the big ideas of structural engineering with one building.",
-    "note": "More videos will follow. The player always shows the latest list.",
+    "note": "More videos will follow.",
     "playlist": "PLFyiUI8_oQK4",
-    "sections": []
+    "sections": [
+      {
+        "title": "Videos",
+        "videos": [
+          {
+            "title": "1. The Journey of a Load: How Buildings Actually Stand Up",
+            "youtube": "6mxlI7L7HXU"
+          },
+          {
+            "title": "2. Force and Components: Why Direction Matters as Much as Size",
+            "youtube": "XXXnaCxu0j8"
+          }
+        ]
+      }
+    ],
+    "followPlaylist": true
   },
   {
     "id": "prestressed-concrete",

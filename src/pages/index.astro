@@ -70,7 +70,7 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
       <div class="top"><h2>Tutorials and talks</h2><span class="links"><a href={url('/tutorials')}>All tutorials</a><a href={url('/talks')}>All talks</a></span></div>
       <div class="two even">
         <Video title="Meet the research group" label="Eco-Structure Design promo" youtube={site.promoVideo} />
-        <ul class="tlist big">{talks.map((t) => <li><a href={url(`/${t.data.area}/${t.id}`)}>{t.data.title}</a><span class="soft">{t.data.kind}, {count(t)} {count(t) === 1 ? 'video' : 'videos'}</span></li>)}</ul>
+        <ul class="tlist big">{talks.map((t) => <li><a href={url(`/${t.data.area}/${t.id}`)}>{t.data.title}</a><span class="soft">{t.data.kind}{count(t) > 0 && `, ${count(t)} ${count(t) === 1 ? 'video' : 'videos'}`}</span></li>)}</ul>
       </div>
     </div>
   </section>

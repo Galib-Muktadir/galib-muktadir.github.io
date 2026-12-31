@@ -55,6 +55,7 @@ const talks = defineCollection({
     summary: z.string(),
     playlist: z.string().optional(),
     note: z.string().optional(),
+    // Leave empty to show the whole YouTube playlist in one player, which picks up new videos by itself.
     sections: z.array(
       z.object({
         title: z.string(),

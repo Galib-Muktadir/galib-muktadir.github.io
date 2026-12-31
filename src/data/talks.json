@@ -1,8 +1,19 @@
 [
   {
-    "id": "prestressed-concrete",
+    "id": "how-structures-stand",
     "area": "tutorials",
     "order": 1,
+    "title": "Galib's 50: How Structures Stand",
+    "kind": "Video series",
+    "summary": "A series that explains the big ideas of structural engineering with one building.",
+    "note": "More videos will follow. The player always shows the latest list.",
+    "playlist": "PLFyiUI8_oQK4",
+    "sections": []
+  },
+  {
+    "id": "prestressed-concrete",
+    "area": "tutorials",
+    "order": 2,
     "title": "Prestressed concrete",
     "kind": "Course",
     "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, and stresses at service. Each module has short classes, one full lecture and an animation.",
@@ -93,7 +104,7 @@
   {
     "id": "ai-in-research-and-publication",
     "area": "tutorials",
-    "order": 2,
+    "order": 3,
     "title": "AI in research and publication",
     "kind": "Tool guides",
     "summary": "Applying AI tools in research and publication, with a talk and an animation for each of seven tools.",
@@ -207,7 +218,7 @@
   {
     "id": "research-fundamentals",
     "area": "tutorials",
-    "order": 3,
+    "order": 4,
     "title": "Research fundamentals",
     "kind": "Two-part tutorial",
     "summary": "How to define a research problem, then how to plan, justify and write it up, with structural engineering examples.",
@@ -234,7 +245,7 @@
   {
     "id": "lca-for-structures",
     "area": "talks",
-    "order": 4,
+    "order": 5,
     "title": "LCA for structures",
     "kind": "Two-part talk",
     "summary": "Sustainable structural design: using life-cycle assessment to drive greener decisions in engineering.",
@@ -261,7 +272,7 @@
   {
     "id": "microplastics-in-built-environment",
     "area": "talks",
-    "order": 5,
+    "order": 6,
     "title": "Microplastics in the built environment",
     "kind": "Talk",
     "summary": "Where microplastics in construction come from, and what structural engineers can do to prevent and control them.",

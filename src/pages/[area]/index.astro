@@ -13,7 +13,9 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
   <div class="pagehead"><div class="wrap"><h1>{title}</h1><p class="lead">{lead}</p></div></div>
   <section class="band"><ul class="wrap">
     {talks.map((t) => <li><a href={url(`/${area}/${t.id}`)}>
-      <span class="n">{count(t)}<small>{count(t) === 1 ? 'video' : 'videos'}</small></span>
+      {count(t) > 0
+        ? <span class="n">{count(t)}<small>{count(t) === 1 ? 'video' : 'videos'}</small></span>
+        : <span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" /></svg><small>series</small></span>}
       <span><span class="soft">{t.data.kind}</span><h2>{t.data.title}</h2><span class="d">{t.data.summary}</span></span>
     </a></li>)}
   </ul></section>
@@ -25,6 +27,7 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
   a { display: grid; grid-template-columns: 150px 1fr; gap: 28px; padding: 32px 0; color: inherit; text-decoration: none; align-items: center; }
   .n { font: 600 76px/0.9 var(--head); color: var(--green); }
   .n small { display: block; font: 400 17px/1.4 var(--body); color: var(--soft); }
+  .n svg { display: block; height: 0.9em; margin-left: -0.12em; fill: currentColor; }
   h2 { font-size: clamp(25px, 2.8vw, 38px); margin: 2px 0 8px; }
   a:hover h2 { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 4px; }
   .d { display: block; max-width: 66ch; }

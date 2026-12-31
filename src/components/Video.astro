@@ -1,12 +1,14 @@
 ---
 // An embedded YouTube player, loaded only when the visitor scrolls near it.
 // The referrer policy matters: YouTube refuses to play without the page's origin.
-interface Props { title: string; youtube: string; label?: string; caption?: boolean }
-const { title, youtube, label = title, caption = true } = Astro.props;
+// Give either one video or a whole playlist.
+interface Props { title: string; youtube?: string; playlist?: string; label?: string; caption?: boolean }
+const { title, youtube, playlist, label = title, caption = true } = Astro.props;
+const source = playlist ? `videoseries?list=${playlist}&` : `${youtube}?`;
 ---
 <figure class="video">
   <iframe
-    src={`https://www.youtube-nocookie.com/embed/${youtube}?rel=0`}
+    src={`https://www.youtube-nocookie.com/embed/${source}rel=0`}
     title={label}
     loading="lazy"
     allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share"

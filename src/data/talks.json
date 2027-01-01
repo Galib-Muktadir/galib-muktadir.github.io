@@ -31,7 +31,7 @@
     "order": 2,
     "title": "Prestressed concrete",
     "kind": "Course",
-    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, and stresses at service. Each module has short classes, one full lecture and an animation.",
+    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, stresses at service, and loss of prestress. Each module has short classes, one full lecture and an animation.",
     "note": "More modules will follow.",
     "playlist": "PLeqqy3J8T4OE",
     "sections": [
@@ -111,6 +111,31 @@
           {
             "title": "Animation",
             "youtube": "lFxTmyOjIRM"
+          }
+        ]
+      },
+      {
+        "title": "Module 4: Loss of prestress",
+        "videos": [
+          {
+            "title": "Class 1: Six losses and elastic shortening",
+            "youtube": "GWO5-fRq99M"
+          },
+          {
+            "title": "Class 2: Friction and anchorage seating",
+            "youtube": "P29IJS1z3TM"
+          },
+          {
+            "title": "Class 3: Creep, shrinkage and relaxation",
+            "youtube": "7EXGMDfFNpw"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "is0nklFi8pQ"
+          },
+          {
+            "title": "Animation",
+            "youtube": "7P-G0UIQOS4"
           }
         ]
       }

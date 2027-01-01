@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import TopicDrawings from '../components/TopicDrawings.astro';
+import { captions } from '../lib/drawings';
 import { mailto, site } from '../lib/site';
 const topics = await Promise.all(
   (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order).map(async (t) => ({ id: t.id, ...t.data, Content: (await render(t)).Content })),
@@ -15,16 +17,19 @@ const levels = ['All levels', 'Undergraduate', 'Postgraduate'];
         {levels.map((l, i) => <button type="button" data-level={i ? l : ''} aria-pressed={i ? 'false' : 'true'}>{l}</button>)}
         <span class="soft" aria-live="polite" data-count>{topics.length} topics</span>
       </div>
+      <TopicDrawings />
       {topics.map((t) => (
         <details id={t.id} data-levels={t.levels.join(' ')}>
-          <summary><h2>{t.title}</h2><span class="lv">{t.levels.join(' or ').replace('or P', 'or p')}</span></summary>
+          <summary>{captions[t.id] ? <svg class="thumb" viewBox="0 0 320 200" aria-hidden="true"><use href={`#td-${t.id}`} /></svg> : <span class="thumb none" />}<h2>{t.title}</h2><span class="lv">{t.levels.join(' or ').replace('or P', 'or p')}</span></summary>
           <div class="body">
-            <div><t.Content /></div>
+            {captions[t.id] && <figure><svg viewBox="0 0 320 200" aria-hidden="true"><use href={`#td-${t.id}`} /></svg><figcaption>{captions[t.id]} An illustration, not to scale.</figcaption></figure>}
+            <div class="text"><t.Content />
             <dl>
               <dt>Duration</dt><dd>{t.duration}</dd>
               <dt>{t.contacts.length > 1 ? 'Resource persons' : 'Resource person'}</dt><dd>{t.contacts.join(', ')}</dd>
             </dl>
             <div class="row"><a class="btn" href={t.proposal}>Read the full proposal</a><a class="btn line" href={mailto(`Research topic: ${t.title}`)}>Email about this topic</a></div>
+            </div>
           </div>
         </details>
       ))}
@@ -64,17 +69,22 @@ const levels = ['All levels', 'Undergraduate', 'Postgraduate'];
   .filter span { margin-left: 10px; }
   details { border-top: 1px solid var(--line); }
   details:last-of-type { border-bottom: 1px solid var(--line); }
-  summary { display: grid; grid-template-columns: 1fr 230px 28px; gap: 8px 28px; align-items: center; padding: 24px 0; cursor: pointer; list-style: none; }
+  summary { display: grid; grid-template-columns: 144px 1fr 230px 28px; gap: 8px 28px; align-items: center; padding: 18px 0; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ''; width: 13px; height: 13px; border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s; justify-self: center; }
   [open] > summary::after { transform: rotate(225deg); }
   summary h2 { font-size: clamp(21px, 2.1vw, 28px); line-height: 1.18; }
   summary:hover h2 { color: var(--green); }
   .lv { color: var(--soft); font-size: 16px; }
-  .body { padding: 4px 0 44px; max-width: 820px; }
+  .thumb { display: block; width: 100%; height: auto; background: var(--mist); border-radius: 8px; }
+  .thumb.none { visibility: hidden; }
+  .body { padding: 12px 0 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 28px clamp(28px, 4vw, 60px); align-items: start; }
+  .body:not(:has(figure)) { grid-template-columns: minmax(0, 820px); }
+  figure { order: 1; margin: 6px 0 0; } figure svg { display: block; width: 100%; height: auto; background: var(--mist); border-radius: 12px; }
+  figcaption { margin-top: 12px; font-size: 16px; line-height: 1.5; color: var(--soft); }
   dl { margin: 26px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; background: var(--mist); border-radius: 8px; padding: 18px 22px; }
   dt { font-weight: 600; } dd { margin: 0; }
   .join { display: grid; grid-template-columns: 5fr 8fr; gap: 20px 48px; }
   .join a { overflow-wrap: anywhere; }
-  @media (max-width: 820px) { summary { grid-template-columns: 1fr 24px; } .lv { grid-row: 2; } dl, .join { grid-template-columns: 1fr; } dl { gap: 2px; } dd { margin-bottom: 10px; } }
+  @media (max-width: 820px) { summary { grid-template-columns: 96px 1fr 20px; gap: 6px 16px; } .thumb { grid-row: 1 / 3; } summary h2 { grid-column: 2; } .lv { grid-row: 2; grid-column: 2; } summary::after { grid-row: 1 / 3; grid-column: 3; } .body { grid-template-columns: 1fr; } figure { order: 0; max-width: 520px; } dl, .join { grid-template-columns: 1fr; } dl { gap: 2px; } dd { margin-bottom: 10px; } }
 </style>

@@ -1,0 +1,107 @@
+---
+// One small drawing for each open topic, named after the topic's file. Each is used twice:
+// beside the title and, larger, in the opened topic. Show one with <use href="#td-name" />.
+import { captions } from '../lib/drawings';
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const water = (y: number, x = 0, w = 320) => `M${x} ${y}` + 'q8-6 16 0t16 0'.repeat(Math.ceil(w / 32));
+// An I-girder in cross-section: centre, top, depth, and the widths of its flanges and web
+const section = (x: number, y: number, d: number, a: number, b: number, t: number) =>
+  `M${x - a} ${y}H${x + a}V${y + 9}L${x + t} ${y + 17}V${y + d - 22}L${x + b} ${y + d - 13}V${y + d}H${x - b}V${y + d - 13}L${x - t} ${y + d - 22}V${y + 17}L${x - a} ${y + 9}Z`;
+const grades = ['#4a8a45', '#8fca55', '#fdd835', '#ff7a3d'];
+const rated = [0, 1, 0, 2, 1, 1, 0, 3, 1, 0, 2, 0, 1, 0, 2];
+const ids = Object.keys(captions);
+---
+<svg width="0" height="0" class="sheet" aria-hidden="true">
+  <defs>
+    <linearGradient id="td-heat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a2b" /><stop offset=".16" stop-color="#ffb35c" /><stop offset=".4" stop-color="#f3e3c4" /><stop offset="1" stop-color="#a9cfd0" /></linearGradient>
+    <clipPath id="td-deck"><path d="M110 35H300L210 165H20Z" /></clipPath>
+  </defs>
+  {ids.map((id) => (
+    <symbol id={`td-${id}`} viewBox="0 0 320 200">
+      {id === 'skewed-deck-corners' && <>
+        <path d="M172 0H282L143 200H33Z" fill="#8cc5bd" />
+        <path d="M110 35H300L210 165H20Z" class="con" />
+        {range(4).map((i) => { const y = 51 + i * 33, x = 110 - ((y - 35) * 90) / 130; return <path d={`M${x + 4} ${y}H${x + 186}`} class="hid" />; })}
+        {range(5).map((i) => <path d={`M${30 + i * 9} 160l${27} -39M${290 - i * 9} 40l-27 39`} class="bar" />)}
+        <path d="m22 139 14 5 4 9 13 7M28 122l16 7 7 12 18 8 4 11M298 61l-14-5-4-9-13-7M292 78l-16-7-7-12-18-8-4-11" class="crack" clip-path="url(#td-deck)" />
+        <path d="M110 35H300L210 165H20Z" class="ln" />
+      </>}
+      {id === 'end-block-optimization' && <>
+        <path d="M58 44H330V66H152L122 74V130L152 138H330V164H58Z" class="con" />
+        <path d="M152 66H330V138H152L122 130V74Z" fill="#d6c5a2" /><path d="M152 66 122 74v56l30 8M152 66h170M152 138h170" class="ln t" />
+        {[[74, 143], [104, 150], [134, 157]].map(([y, e]) => <path d={`M62 ${y}C150 ${y + 6} 210 ${e} 330 ${e}`} class="ten" />)}
+        {[74, 104, 134].map((y) => <><path d={`M70 ${y}q20-13 44-14M70 ${y}q20 13 44 14`} class="flow" /><path d={`M52 ${y - 11}h10v22H52Z`} class="sun" /><path d={`M14 ${y}h28m-9-7 9 7-9 7`} class="hot" /></>)}
+        <path d="M330 44H58V164H330" class="ln" />
+      </>}
+      {id === 'construction-stage-safety' && <>
+        <path d="M0 168H320V200H0Z" fill="#c9b892" /><path d="M0 168H320" class="ln" />
+        {range(7).map((i) => <path d={`M${33 + i * 40} 150h14v18H${33 + i * 40}Z`} style={`fill:${i % 6 ? '#dbe5d3' : '#79a948'}`} class="ln t" />)}
+        <path d="M30 150Q160 86 290 150V94Q160 30 30 94Z" class="con" />
+        <path d="M30 108Q160 44 290 108M30 134Q160 70 290 134" class="ln t" />
+        <path d="M30 112Q160 96 290 112M30 126Q160 96 290 126" class="ten" />
+        <path d="M30 150Q160 86 290 150V94Q160 30 30 94Z" class="ln" />
+        {[18, 302].map((x) => <path d={`M${x - 12} 102h24v32h-24Z`} class="jack" />)}
+        <path d="M160 147v-22m-7 8 7-8 7 8" class="hot" /><path d="M128 150h64" class="hot" stroke-dasharray="6 6" />
+      </>}
+      {id === 'live-load-girder-shape' && <>
+        {[[82, 104, 66, 30, 22, 5, 1, 8], [226, 104, 88, 44, 31, 7, 1.5, 18]].map(([x, y, d, a, b, t, k, n]) => <>
+          <path d={`M${x - (k > 1 ? 72 : 52)} ${y - 14}h${k > 1 ? 144 : 104}v14h-${k > 1 ? 144 : 104}Z`} class="con" /><path d={`M${x - (k > 1 ? 72 : 52)} ${y - 14}h${k > 1 ? 144 : 104}v14h-${k > 1 ? 144 : 104}Z`} class="ln" />
+          <path d={section(x, y, d, a, b, t)} class="con" /><path d={section(x, y, d, a, b, t)} class="ln" />
+          {range(n).map((i) => { const per = n > 8 ? 9 : 8; return <circle cx={x + ((i % per) - (per - 1) / 2) * (n > 8 ? 6.2 : 5)} cy={y + d - 4 - Math.floor(i / per) * 6} r="2" fill="#12372a" />; })}
+          <g transform={`translate(${x} ${y - 14}) scale(${k})`}><path d="M-34-31h44v24h-44Z" class="jack" /><path d="M13-25h13l8 10v8H13Z" class="sun" />{[-25, -14, 24].map((w) => <circle cx={w} cy="-5" r="5" fill="#12372a" />)}</g>
+        </>)}
+      </>}
+      {id === 'staged-stressing' && <>
+        {[0, 1].map((s) => { const y = 24 + s * 92; return <g>
+          <path d={`M66 ${y}H306V${y + 60}H66Z`} fill={s ? '#dcc79c' : '#f6ecd6'} /><path d={`M66 ${y + 10}H306M66 ${y + 47}H306`} class="ln t" />
+          {range(4).map((i) => <path d={`M66 ${y + 14 + i * 9}Q186 ${y + 76 - i * 1.8} 306 ${y + 14 + i * 9}`} class={s || i > 1 ? 'ten' : 'idle'} />)}
+          <path d={`M66 ${y}H306V${y + 60}H66Z`} class="ln" />
+          {range(4).map((i) => (s || i > 1) && <><path d={`M60 ${y + 10 + i * 9}h6v8h-6Z`} class="jack" /><path d={`M306 ${y + 10 + i * 9}h6v8h-6Z`} class="jack" /></>)}
+          <circle cx="30" cy={y + 30} r="18" fill="#fff" class="ln" /><path d={s ? `M30 ${y + 30}V${y + 15}A15 15 0 1 1 15 ${y + 30}Z` : `M30 ${y + 30}V${y + 15}A15 15 0 0 1 45 ${y + 30}Z`} class="sun n" />
+        </g>; })}
+        <path d="M30 76v36m-7-8 7 8 7-8" class="ln" />
+      </>}
+      {id === 'temperature-gradients' && <>
+        <circle cx="34" cy="32" r="16" fill="#fdd835" />{range(8).map((i) => <path d="M34 10V3" transform={`rotate(${i * 45} 34 32)`} stroke="#fdd835" stroke-width="5" stroke-linecap="round" />)}
+        {[86, 126, 166].map((x) => <path d={`M${x} 22v24m-6-7 6 7 6-7`} class="hot" />)}
+        <path d="M14 60H222V72L172 84 154 176H82L64 84 14 72Z M78 86 94 162H142L158 86Z" fill="url(#td-heat)" fill-rule="evenodd" /><path d="M14 60H222V72L172 84 154 176H82L64 84 14 72ZM78 86 94 162H142L158 86Z" class="ln" />
+        <path d="M250 60H304L270 82 250 116V160L258 176H250Z" fill="url(#td-heat)" /><path d="M250 52V184M250 60H304L270 82 250 116M250 160 258 176H250" class="ln" />
+      </>}
+      {id === 'clearance-aware-river-bridges' && <>
+        <path d="M0 150H54L70 200H0ZM320 150H266L250 200H320Z" fill="#a98f63" /><path d="M54 150H266L250 200H70Z" fill="#8cc5bd" /><path d={water(151, 64, 192)} class="wave" />
+        <path d="M0 126 62 76H258L320 126V150H266V92H54V150H0Z" fill="#8ab558" />
+        <path d="M54 74H266V82H54Z" fill="#4b5a52" /><path d="M54 82H266V98H54Z" class="con" /><path d="M54 74H266V98H54ZM54 82H266" class="ln" />
+        <path d="M0 124 54 76M320 124 266 76" stroke="#4b5a52" stroke-width="7" />
+        {[84, 224].map((x) => <><path d={`M${x} 104h12v90h-12Z`} class="con" /><path d={`M${x - 9} 98h30v7h-30ZM${x} 105h12v90h-12Z`} class="ln" /></>)}
+        <path d="M122 146h62l-10 16h-44ZM134 146v-14h26v14M146 132v-10" class="boat" />
+        <path d="M204 100v48m-6-41 6-7 6 7m-12 34 6 7 6-7" class="hot" />
+      </>}
+      {id === 'cost-carbon-longer-spans' && <>
+        {[0, 1].map((s) => { const y = 20 + s * 96, d = s ? 20 : 12, top = y + 8 + d; return <g>
+          <path d={`M26 ${y + 50}H294V${y + 72}H26Z`} fill="#8cc5bd" /><path d={water(y + 51, 28, 256)} class="wave" />
+          <path d={`M0 ${y + 8}H26V${y + 72}H0ZM320 ${y + 8}H294V${y + 72}H320Z`} fill="#a98f63" />
+          {(s ? [115.3, 204.7] : [93, 160, 227]).map((x) => <><path d={`M${x - 6} ${top}h12v${y + 72 - top}h-12Z`} class="con" /><path d={`M${x - 6} ${top}h12v${y + 72 - top}h-12Z`} class="ln t" /></>)}
+          <path d={`M14 ${y + 8}H306v${d}H14Z`} class={s ? 'sun n' : 'con'} /><path d={`M14 ${y + 8}H306v${d}H14Z`} class="ln" /><path d={`M8 ${y + 4}H312`} stroke="#4b5a52" stroke-width="7" />
+          {(s ? [115.3, 204.7] : [93, 160, 227]).map((x) => <path d={`M${x} ${y + 8}v${d}`} class="ln t" />)}
+          {s === 1 && <path d={`M154 ${top + 3}h12v${y + 69 - top}h-12Z`} class="gone" />}
+        </g>; })}
+      </>}
+      {id === 'bridge-inspection-records' && <>
+        {rated.map((g, i) => { const x = 16 + (i % 5) * 60, y = 22 + Math.floor(i / 5) * 60; return <path d={`M${x} ${y}h48v9h-6v18h-9V${y + 9}H${x + 15}v18H${x + 6}V${y + 9}H${x}Z`} fill={grades[g]} />; })}
+        <path d="m206 148 40 36" stroke="#12372a" stroke-width="13" stroke-linecap="round" /><circle cx="168" cy="106" r="52" fill="#fff" stroke="#12372a" stroke-width="7" />
+        <path d="M126 88h84v17h-10v32h-17V105H153v32H136V105H126Z" fill="#ff7a3d" /><path d="m164 88 5 7-6 4 4 6M190 105l-4 9 6 7-4 9" class="ln" />
+      </>}
+    </symbol>
+  ))}
+</svg>
+<style>
+  .sheet { position: absolute; }
+  .con { fill: #f3e7ce; } .sun { fill: #fdd835; stroke: #12372a; stroke-width: 2; stroke-linejoin: round; } .sun.n { stroke: none; }
+  .ln { fill: none; stroke: #12372a; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; } .ln.t { stroke-width: 2; } circle.ln { fill: #fff; }
+  .hid { fill: none; stroke: #7d7458; stroke-width: 3; stroke-dasharray: 9 7; }
+  .bar { fill: none; stroke: #2f8f4b; stroke-width: 2.6; } .crack { fill: none; stroke: #e5501b; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  .ten { fill: none; stroke: #2f8f4b; stroke-width: 4; } .idle { fill: none; stroke: #a59a7c; stroke-width: 2.5; stroke-dasharray: 7 6; }
+  .flow { fill: none; stroke: #e5501b; stroke-width: 2.4; stroke-dasharray: 6 4; } .hot { fill: none; stroke: #e5501b; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .jack { fill: #ff7a3d; stroke: #12372a; stroke-width: 2; stroke-linejoin: round; } .wave { fill: none; stroke: #e2f2ec; stroke-width: 3; } .boat { fill: #ff7a3d; stroke: #12372a; stroke-width: 3; stroke-linejoin: round; }
+  .gone { fill: none; stroke: #e5501b; stroke-width: 2.5; stroke-dasharray: 5 5; }
+</style>

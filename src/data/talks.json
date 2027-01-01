@@ -31,7 +31,7 @@
     "order": 2,
     "title": "Prestressed concrete",
     "kind": "Course",
-    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, stresses at service, loss of prestress, and flexural strength. Each module has short classes, one full lecture and an animation.",
+    "summary": "A lecture course on prestressed concrete, from the concept and materials to stresses, losses, strength, flexural design, tendon layout and deflection. Each module has short classes, one full lecture and an animation.",
     "note": "More modules will follow.",
     "playlist": "PLeqqy3J8T4OE",
     "sections": [
@@ -161,6 +161,60 @@
           {
             "title": "Animation",
             "youtube": "BRXJovWD4Yc"
+          }
+        ]
+      },
+      {
+        "title": "Module 6: Flexural design",
+        "videos": [
+          {
+            "title": "Class 1: The design problem and the required section",
+            "youtube": "llQ-vSwgxqE"
+          },
+          {
+            "title": "Class 2: The Magnel diagram",
+            "youtube": "XM8j-CNkv-8"
+          },
+          {
+            "title": "Class 3: Straight tendons and the shape of the section",
+            "youtube": "Lacxpt_43mU"
+          },
+          {
+            "title": "Class 4: Strength, the design procedure and the CEP",
+            "youtube": "DOyIIBnhFoY"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "Tf7piOFYjUI"
+          },
+          {
+            "title": "Animation",
+            "youtube": "qPxob1dxaoo"
+          }
+        ]
+      },
+      {
+        "title": "Module 7: Tendon layout, load balancing and deflection",
+        "videos": [
+          {
+            "title": "Class 1: The limiting zone and the tendon profile",
+            "youtube": "KGDZBdAhphM"
+          },
+          {
+            "title": "Class 2: Load balancing",
+            "youtube": "SBEJnIdeULw"
+          },
+          {
+            "title": "Class 3: Camber and deflection",
+            "youtube": "GuFPHuukUos"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "c0Vg3TU2Fag"
+          },
+          {
+            "title": "Animation",
+            "youtube": "REZHhlWtrgQ"
           }
         ]
       }

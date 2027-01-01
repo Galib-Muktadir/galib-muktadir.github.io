@@ -4,6 +4,7 @@ import Video from '../components/Video.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import Story from '../components/Story.astro';
 import Optimizer from '../components/Optimizer.astro';
+import Benefits from '../components/Benefits.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
@@ -37,15 +38,12 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
   </section>
 
   <Story>
-    <ul slot="end" class="aims">
-      <li><strong>Safer structures</strong> that protect communities and assets</li>
-      <li><strong>Eco-friendly infrastructure</strong>, designed with its whole life in mind</li>
-      <li><strong>Cost-effective solutions</strong> that use each resource well</li>
-    </ul>
     <a slot="end" class="btn" href={url('/about')}>See how we work</a>
   </Story>
 
   <Optimizer />
+
+  <Benefits />
 
   <section class="band">
     <div class="wrap">
@@ -112,8 +110,6 @@ const count = (t: (typeof talks)[number]) => t.data.sections.reduce((n, s) => n 
   .panel dt { font-size: 14px; line-height: 1.25; color: var(--soft); }
   .panel dd { margin: 0; font: 600 28px/1.15 var(--head); font-variant-numeric: tabular-nums; }
 
-  .aims { margin: 26px 0 30px; border-top: 5px solid var(--sun); }
-  .aims li { padding: 13px 0; border-bottom: 1px solid #a9c0a8; line-height: 1.4; }
 
   .two { display: grid; grid-template-columns: 5fr 8fr; gap: 32px clamp(28px, 6vw, 96px); align-items: start; }
   .two.even { grid-template-columns: 1fr 1fr; align-items: center; }

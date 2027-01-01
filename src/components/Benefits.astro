@@ -1,0 +1,79 @@
+---
+// What people gain from better design, shown on one small 3D scene with four topics.
+const topics = [
+  ['Less material', 'Concrete and steel go where they work hardest, and the rest is left out. A lighter design counts only if it still passes every safety check.', 'The yellow parts are concrete that a leaner design does not need.'],
+  ['Lower cost', 'A leaner structure needs less concrete and steel, and it can mean lighter lifting and smaller foundations. Cost is best compared over the whole life of a structure, not only on opening day.', 'The first design and its price on one side, the leaner one on the other.'],
+  ['Smaller footprint', 'Using less cement and steel means less carbon released before a structure even opens. Careful design also leaves more room for rivers, trees and wildlife.', 'Each dark block stands for carbon released by making materials.'],
+  ['More resilience', 'Storms, floods and earthquakes are considered from the start. A structure may bend and sway, but it must keep protecting the people who depend on it.', ''],
+];
+---
+<section class="band mist gains" id="what-changes">
+  <div class="wrap">
+    <div class="words">
+      <h2>What better design changes</h2>
+      <p class="lead">The same bridge and building, seen from four sides. Choose one to see it.</p>
+      <ul>
+        {topics.map(([t, d], i) => (
+          <li class:list={{ on: i === 0 }}>
+            <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`gain-${i}`} data-gain={i}>{t}</button></h3>
+            <p id={`gain-${i}`}>{d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <figure>
+      <canvas aria-hidden="true"></canvas>
+      <figcaption><strong data-hazard></strong> {topics.map(([, , c], i) => c && <span data-note={i} hidden={i !== 0}>{c}</span>)} An illustration, not to scale.</figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.gains');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-gain]')];
+    const hazard = root.querySelector<HTMLElement>('[data-hazard]')!;
+    let show: ((i: number) => void) | undefined, now = 0;
+    const pick = (i: number) => {
+      now = i;
+      buttons.forEach((b, k) => { b.setAttribute('aria-expanded', String(k === i)); b.closest('li')!.classList.toggle('on', k === i); });
+      root.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => (n.hidden = Number(n.dataset.note) !== i));
+      show?.(i);
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    root.classList.add('ready');
+    const near = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      const { mountBenefits } = await import('../scripts/benefits');
+      show = mountBenefits(root.querySelector('canvas')!, (word) => (hazard.textContent = word ? `${word}.` : ''));
+      if (show) show(now);
+      else root.classList.add('flat');
+    }, { rootMargin: '500px' });
+    near.observe(root);
+  }
+</script>
+<style>
+  .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 32px clamp(24px, 4vw, 64px); align-items: center; }
+  .lead { margin: 16px 0 24px; }
+  li { border-top: 1px solid #c2d4bf; }
+  li:last-child { border-bottom: 1px solid #c2d4bf; }
+  li.on { border-top: 5px solid var(--sun); }
+  button { display: block; width: 100%; padding: 15px 0; border: 0; background: none; text-align: left; font: inherit; }
+  button:hover { color: var(--green); }
+  li p { padding-bottom: 20px; }
+  .ready li:not(.on) p { display: none; }
+  figure { margin: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 10 / 8.4; }
+  .flat figure { display: none; }
+  .flat .wrap { grid-template-columns: 1fr; }
+  figcaption { font-size: 16px; color: var(--soft); text-align: center; min-height: 3em; }
+  figcaption strong { color: var(--ink); }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; }
+    canvas { aspect-ratio: 10 / 9; }
+    figure { order: 1; }
+    .words { display: contents; }
+    .words > h2, .words > .lead { order: 0; margin: 0; }
+    .words > ul { order: 2; }
+  }
+</style>

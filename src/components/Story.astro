@@ -26,8 +26,13 @@ const chapters = [
     s: ['International Labour Organization, 2015', 'https://www.ilo.org/resource/construction-hazardous-work'],
   },
   {
-    h: 'There is a better way to design',
-    p: 'So how do we build what people need without compromising the planet or its people? Our answer is to change how structures are designed. With computational intelligence, engineers can compare thousands of options before anything is built, and choose one that is safer, leaner and lasts longer.',
+    h: 'So we test designs before we build',
+    p: 'With computational intelligence, engineers can compare thousands of options on a computer. Weak designs drop out, good ones are improved, and each round comes closer to a structure that is safe, lean and lasting.',
+    c: 'An illustration of the method. Orange designs fail a check, green ones pass, and yellow is the best of the round.',
+  },
+  {
+    h: 'There is a better way to build',
+    p: 'The aim is to give people the homes, roads and bridges they need, without compromising the planet or the people who build them.',
   },
 ];
 ---
@@ -36,13 +41,14 @@ const chapters = [
   <div class="chapters">
     <h2 class="sr">Why it matters</h2>
     {chapters.map((c, i) => (
-      <article data-chapter={i} class:list={{ last: !c.n }}>
+      <article data-chapter={i}>
         <div>
           <h3>{c.h}</h3>
           <p>{c.p}</p>
           {c.n && <p class="stat"><strong>{c.n}</strong><span>{c.d}</span></p>}
           {c.s && <p class="src">Source: <a href={c.s[1]}>{c.s[0]}</a></p>}
-          {!c.n && <slot name="end" />}
+          {c.c && <p class="cap">{c.c}</p>}
+          {i === chapters.length - 1 && <slot name="end" />}
         </div>
       </article>
     ))}
@@ -75,12 +81,14 @@ const chapters = [
   }
 </script>
 <style>
-  .story { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #e7e3d6; transition: background 1.2s; }
+  .story { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #e7e3d6; transition: background 1.2s, color 0.6s; }
   .story[data-now='1'] { background: #cfccc0; }
   .story[data-now='2'] { background: #ddd3bf; }
   .story[data-now='3'] { background: #e2dccb; }
-  .story[data-now='4'] { background: var(--sky); }
-  figure { grid-area: 1 / 1 / 2 / 3; margin: 0; mask-image: linear-gradient(90deg, #0000 37%, #000 48%); position: sticky; top: 0; height: 100svh; }
+  .story[data-now='4'] { background: var(--forest); color: #f3f7ee; }
+  .story[data-now='4'] .stat strong { color: var(--sun); }
+  .story[data-now='5'] { background: var(--sky); }
+  figure { grid-area: 1 / 1 / 2 / 3; margin: 0; --edge: calc(max(var(--gut), 50vw - 620px) + min(480px, 33vw)); mask-image: linear-gradient(90deg, #0000 var(--edge), #000 calc(var(--edge) + 9vw)); position: sticky; top: 0; height: 100svh; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .chapters { position: relative; grid-area: 1 / 1; padding-left: max(var(--gut), calc(50vw - 620px)); }
   article { min-height: 96svh; display: grid; align-items: center; padding: 90px 0 60px; }
@@ -89,7 +97,9 @@ const chapters = [
   p { font-size: 20px; line-height: 1.5; }
   .stat { margin: 26px 0 10px; padding-top: 20px; border-top: 5px solid var(--sun); display: grid; gap: 4px; }
   .stat strong { font: 600 clamp(44px, 5vw, 72px)/1 var(--head); color: var(--green); letter-spacing: -0.01em; }
-  .src { font-size: 16px; }
+  .src, .cap { font-size: 16px; }
+  .btn { margin-top: 12px; }
+  .cap { padding-top: 14px; border-top: 5px solid var(--sun); }
   .src a { color: inherit; }
   @media (max-width: 820px) {
     .story { display: block; }
@@ -101,7 +111,8 @@ const chapters = [
     .story[data-now='1'] figure::before { background: #cfccc0; }
     .story[data-now='2'] figure::before { background: #ddd3bf; }
     .story[data-now='3'] figure::before { background: #e2dccb; }
-    .story[data-now='4'] figure::before { background: #d3e0d0; }
+    .story[data-now='4'] figure::before { background: #12372a; }
+    .story[data-now='5'] figure::before { background: #d3e0d0; }
     p { font-size: 18px; }
   }
 </style>

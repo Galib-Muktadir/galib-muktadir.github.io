@@ -31,7 +31,7 @@
     "order": 2,
     "title": "Prestressed concrete",
     "kind": "Course",
-    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, stresses at service, and loss of prestress. Each module has short classes, one full lecture and an animation.",
+    "summary": "A lecture course on prestressed concrete: the concept, the materials and systems, stresses at service, loss of prestress, and flexural strength. Each module has short classes, one full lecture and an animation.",
     "note": "More modules will follow.",
     "playlist": "PLeqqy3J8T4OE",
     "sections": [
@@ -136,6 +136,31 @@
           {
             "title": "Animation",
             "youtube": "7P-G0UIQOS4"
+          }
+        ]
+      },
+      {
+        "title": "Module 5: Flexural strength and partial prestress",
+        "videos": [
+          {
+            "title": "Class 1: From camber to failure",
+            "youtube": "cMqEYiNCP0o"
+          },
+          {
+            "title": "Class 2: Design strength and the verdict",
+            "youtube": "728ZZT_p7SE"
+          },
+          {
+            "title": "Class 3: Partial prestressing",
+            "youtube": "UXoSUi1FYtM"
+          },
+          {
+            "title": "Full lecture",
+            "youtube": "26fsazZH-vQ"
+          },
+          {
+            "title": "Animation",
+            "youtube": "BRXJovWD4Yc"
           }
         ]
       }

@@ -6,6 +6,19 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const step = THREE.MathUtils.smoothstep;
 export const mat = (color: number, extra: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+/** A person in a helmet, standing on y = 0. */
+export function person(coat: number, parent: THREE.Object3D, size = 1) {
+  const g = new THREE.Group(), add = adder(g), cloth = mat(coat);
+  for (const x of [-0.13, 0.13]) add(cube(0.2, 0.75, 0.24), mat(0x2f4a3f), x, 0.37, 0);
+  add(cube(0.58, 0.8, 0.34), cloth, 0, 1.12, 0);
+  for (const x of [-0.37, 0.37]) add(cube(0.15, 0.72, 0.2), cloth, x, 1.12, 0.05).rotation.x = -0.25;
+  add(new THREE.SphereGeometry(0.22, 12, 10), mat(0xb98a63), 0, 1.74, 0);
+  add(new THREE.SphereGeometry(0.28, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xfdd835), 0, 1.78, 0);
+  add(cube(0.6, 0.05, 0.64), mat(0xfdd835), 0, 1.8, 0.04);
+  g.scale.setScalar(size);
+  parent.add(g);
+  return g;
+}
 /** A repeatable random number from 0 to 1. */
 export const hash = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 export const cube = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
@@ -44,16 +57,25 @@ export function bake(group: THREE.Object3D, keep: THREE.Object3D[] = []) {
 
 export interface View { x: number; y: number; z: number; yaw: number; pitch: number; width: number; height: number }
 
+// All stages share one renderer and copy its picture, because phones allow only a few 3D canvases.
+let shared: THREE.WebGLRenderer | null | undefined;
+function renderer() {
+  if (shared !== undefined) return shared;
+  try {
+    shared = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    shared.shadowMap.enabled = true;
+    shared.shadowMap.type = THREE.PCFShadowMap;
+    shared.setScissorTest(true);
+  } catch {
+    shared = null;
+  }
+  return shared;
+}
+
 /** A scene seen from above at an angle. Returns nothing where 3D is not available. */
 export function makeStage(canvas: HTMLCanvasElement, view: View, reach: number) {
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch {
-    return;
-  }
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const gl = renderer(), paper = gl && canvas.getContext('2d');
+  if (!gl || !paper) return;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 300);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8468, 2.1);
@@ -70,21 +92,24 @@ export function makeStage(canvas: HTMLCanvasElement, view: View, reach: number) 
   const draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const size = renderer.getSize(new THREE.Vector2());
-    if (size.x !== w || size.y !== h) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth > 820 ? 1.75 : 1.5));
-      renderer.setSize(w, h, false);
-    }
+    const ratio = Math.min(devicePixelRatio, innerWidth > 820 ? 1.75 : 1.5), wide = Math.round(w * ratio), tall = Math.round(h * ratio);
+    if (canvas.width !== wide || canvas.height !== tall) { canvas.width = wide; canvas.height = tall; }
+    const { width, height } = gl.domElement;
+    if (width < wide || height < tall) gl.setSize(Math.max(width, wide), Math.max(height, tall), false);
     const half = Math.max(view.height, (view.width * h) / w) / 2;
     Object.assign(camera, { left: (-half * w) / h, right: (half * w) / h, top: half, bottom: -half });
     camera.updateProjectionMatrix();
     camera.position.set(view.x + Math.sin(view.yaw) * 80, view.y + view.pitch * 80, view.z + Math.cos(view.yaw) * 80);
     camera.lookAt(view.x, view.y, view.z);
-    renderer.render(scene, camera);
+    gl.setViewport(0, 0, wide, tall);
+    gl.setScissor(0, 0, wide, tall);
+    gl.render(scene, camera);
+    paper.clearRect(0, 0, wide, tall);
+    paper.drawImage(gl.domElement, 0, gl.domElement.height - tall, wide, tall, 0, 0, wide, tall);
   };
   const frame = (ms: number) => {
     if (!running) return;
-    const dt = Math.min((ms - last) / 1000, 0.05);
+    const dt = Math.min(Math.max(0, ms - last) / 1000, 0.05); // the first picture can be stamped before "last"
     last = ms;
     time += dt;
     update(dt, time);
@@ -93,6 +118,11 @@ export function makeStage(canvas: HTMLCanvasElement, view: View, reach: number) 
   };
   return {
     scene, hemi, sun, view, draw, add: adder(scene),
+    /** Where a point of the scene appears, in per cent of the picture. */
+    spot(x: number, y: number, z: number) {
+      const p = new THREE.Vector3(x, y, z).project(camera);
+      return { left: (p.x + 1) * 50, top: (1 - p.y) * 50 };
+    },
     /** Start drawing. The function gets the seconds since the last picture and in total. */
     run(each: typeof update) {
       update = each;

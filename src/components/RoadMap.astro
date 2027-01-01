@@ -1,0 +1,132 @@
+---
+// The research areas as stops on a road that follows the life of a structure.
+// Two drawings share the same parts: a wide one, and a tall one for phones.
+import { url } from '../lib/site';
+interface Props { areas: { stage: string; title: string; text: string; link: string; href: string }[] }
+const { areas } = Astro.props;
+const maps = [
+  {
+    name: 'wide', w: 900, h: 580,
+    road: 'M130 215C190 90 310 130 400 195S620 275 700 165S870 205 820 345S640 490 520 430S300 365 200 450S50 375 130 215Z',
+    river: 'M350 -20C330 90 440 130 410 210S500 330 515 420S460 520 500 600',
+    stops: [[130, 215], [400, 195], [700, 165], [820, 345], [520, 430], [200, 450]],
+    art: [[150, 22], [455, 40], [745, 6], [650, 290], [585, 478], [225, 272]],
+    trees: [[60, 130], [85, 105], [290, 60], [262, 84], [640, 70], [612, 52], [865, 120], [860, 480], [828, 505], [795, 485], [60, 470], [88, 500], [330, 525], [300, 545], [310, 245], [590, 330], [560, 300], [45, 320], [735, 520]],
+  },
+  {
+    name: 'tall', w: 400, h: 640,
+    road: 'M285 105C350 130 350 210 318 300S350 440 300 520S150 590 98 520S50 400 82 300S50 180 95 105S220 70 285 105Z',
+    river: 'M-20 290C40 340 90 270 150 300S260 340 318 295S380 320 420 290',
+    stops: [[285, 105], [318, 300], [300, 520], [98, 520], [82, 300], [95, 105]],
+    art: [[166, 102], [204, 190], [206, 366], [120, 430], [120, 342], [112, 172]],
+    trees: [[30, 60], [52, 38], [200, 40], [370, 60], [362, 200], [25, 200], [22, 420], [375, 400], [30, 590], [370, 590], [200, 600]],
+  },
+];
+---
+<div class="road">
+  <div class="map">
+    <svg width="0" height="0" aria-hidden="true" class="parts">
+      <symbol id="rm-plan" viewBox="0 0 110 90"><path d="M22 84 34 60M88 84 76 60" class="k" /><path d="M10 14h90v48H10Z" class="d" /><path d="M20 50h70M26 50V38l14-12h30l14 12v12M40 26v24M70 26v24M40 26l15 24 15-24" class="v" /><path d="m82 6 14 14-30 24-5 2 1-6Z" class="y" /></symbol>
+      <symbol id="rm-span" viewBox="0 0 110 90"><path d="M35 10v68M75 10v68" class="p" /><path d="M35 14 4 58M35 20 16 58M35 14l18 44M35 20l8 38M75 14l31 44M75 20l19 38M75 14 57 58M75 20l-8 38" class="k t" /><path d="M0 56h110v9H0Z" class="g" /><path d="M0 84c9-7 18-7 27 0s19 7 28 0 18-7 27 0 19 7 28 0" class="w" /></symbol>
+      <symbol id="rm-make" viewBox="0 0 110 90"><g id="rm-i"><path d="M6 46h36v8H29v18h9v10H10V72h9V54H6Z" class="s" /></g><use href="#rm-i" x="31" /><use href="#rm-i" x="62" /><use href="#rm-i" x="31" y="-39" /><path d="M78 30h24M90 18v24" stroke="#79a948" stroke-width="0" /><path d="m88 10 16 0-8-9Zm5 0v22h6V10Z" class="y" transform="rotate(180 96 16)" /></symbol>
+      <symbol id="rm-build" viewBox="0 0 110 90"><path d="M30 86V12M18 12h82M30 2v10M30 2l56 10M30 2 18 12M22 86h16" class="c" /><path d="M14 12h12v11H14Z" class="d" /><path d="M78 12v24M78 36 60 46M78 36l18 10" class="k t" /><path d="M54 46h48v9H54Z" class="s" /><path d="M58 70h10v16H58ZM90 70h10v16H90Z" class="p2" /></symbol>
+      <symbol id="rm-use" viewBox="0 0 110 90"><path d="M0 46h110v8H0ZM6 54h98v7H6Z" class="g" /><path d="M22 61h11v22H22ZM77 61h11v22H77Z" class="p2" /><path d="M48 40a7 7 0 0 1 14 0ZM55 32v8" class="y" /><path d="M44 30a15 15 0 0 1 22 0M36 21a27 27 0 0 1 38 0M28 12a39 39 0 0 1 54 0" class="v o" /></symbol>
+      <symbol id="rm-life" viewBox="0 0 110 90"><path d="M25 62A37 37 0 1 1 55 82" class="n" /><path d="m33 76 24-9v18Z" fill="#2f6b3f" /><path d="M55 66V38" class="k" /><path d="M55 50C42 51 36 42 35 31c12 0 20 6 20 19Z" class="g" /><path d="M55 42c1-12 9-18 20-18 0 12-7 19-20 18Z" class="y" /></symbol>
+    </svg>
+    {maps.map((m) => (
+      <svg class={m.name} viewBox={`0 0 ${m.w} ${m.h}`} aria-hidden="true">
+        <defs><clipPath id={`rm-clip-${m.name}`}><path d={m.river} /></clipPath>
+          <mask id={`rm-wet-${m.name}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}><path d={m.river} fill="none" stroke="#fff" stroke-width="74" /></mask></defs>
+        <path d={m.river} class="river" /><path d={m.river} class="shine" />
+        {m.trees.map(([x, y], i) => <g transform={`translate(${x} ${y}) scale(${0.8 + (i % 3) * 0.16})`}><path d="M0 22V8" class="k t" /><circle r="13" fill={['#4a8a45', '#79a948', '#2f6b3f'][i % 3]} /></g>)}
+        <path d={m.road} class="verge" /><path d={m.road} class="deck" mask={`url(#rm-wet-${m.name})`} /><path d={m.road} class="tar" /><path d={m.road} class="dash" />
+        {['plan', 'span', 'make', 'build', 'use', 'life'].map((id, i) => <use href={`#rm-${id}`} x={m.art[i][0]} y={m.art[i][1]} width={m.name === 'wide' ? 116 : 84} height={m.name === 'wide' ? 95 : 69} />)}
+        <g class="car"><rect x="-17" y="-9" width="34" height="18" rx="6" fill="#ff7a3d" /><rect x="-7" y="-7" width="13" height="14" rx="3" fill="#12372a" /></g>
+      </svg>
+    ))}
+    {areas.map((a, i) => (
+      <button type="button" data-stop={i} aria-label={`${a.stage}: ${a.title}`} aria-controls={`area-${i}`} aria-expanded={i === 0 ? 'true' : 'false'}
+        style={maps.map((m, k) => `--x${k}:${(m.stops[i][0] / m.w) * 100}%;--y${k}:${(m.stops[i][1] / m.h) * 100}%`).join(';')}><b>{i + 1}</b><span>{a.stage}</span></button>
+    ))}
+  </div>
+  <ol>
+    {areas.map((a, i) => (
+      <li id={`area-${i}`} class:list={{ on: i === 0 }}>
+        <p class="stage">{i + 1}. {a.stage}</p>
+        <h3>{a.title}</h3><p>{a.text}</p>
+        <p class="eg">In our work: <a href={url(a.href)}>{a.link}</a></p>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('.road');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-stop]')], texts = [...root.querySelectorAll<HTMLElement>('ol > li')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cars = [...root.querySelectorAll<SVGSVGElement>('svg.wide, svg.tall')].map((svg, k) => {
+      const road = svg.querySelector<SVGPathElement>('.tar')!, car = svg.querySelector<SVGGElement>('.car')!, whole = road.getTotalLength(), { width, height } = svg.viewBox.baseVal;
+      // How far along the road each stop lies
+      const stops = buttons.map((b) => {
+        const x = (parseFloat(b.style.getPropertyValue(`--x${k}`)) / 100) * width, y = (parseFloat(b.style.getPropertyValue(`--y${k}`)) / 100) * height;
+        let best = 0, near = Infinity;
+        for (let s = 0; s < whole; s += 4) { const p = road.getPointAtLength(s), d = Math.hypot(p.x - x, p.y - y); if (d < near) { near = d; best = s; } }
+        return best;
+      });
+      return { whole, stops, put(s: number) {
+        const at = (v: number) => road.getPointAtLength(((v % whole) + whole) % whole), p = at(s), q = at(s + 3);
+        car.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI})`);
+      } };
+    });
+    // The car waits just past the chosen stop, so the number stays readable.
+    // Where the road runs down, it waits past the label.
+    const past = [[56, 62, 56, 104, 62, 62], [60, 104, 62, 56, 52, 56]], now = cars.map((c, k) => c.stops[0] + past[k][0]);
+    let turn = 0;
+    cars.forEach((c, k) => c.put(now[k]));
+    const pick = (i: number) => {
+      buttons.forEach((b, k) => b.setAttribute('aria-expanded', String(k === i)));
+      texts.forEach((t, k) => t.classList.toggle('on', k === i));
+      const mine = ++turn, from = [...now], begin = performance.now();
+      const way = cars.map((c, k) => { const d = (((c.stops[i] + past[k][i] - from[k]) % c.whole) + c.whole) % c.whole; return d > c.whole * 0.6 ? d - c.whole : d; });
+      const go = (ms: number) => {
+        if (mine !== turn) return;
+        const u = still ? 1 : Math.min(1, Math.max(0, ms - begin) / 1100), e = u * u * (3 - 2 * u);
+        cars.forEach((c, k) => c.put((now[k] = from[k] + way[k] * e)));
+        if (u < 1) requestAnimationFrame(go);
+      };
+      go(begin);
+      if (still) return;
+      requestAnimationFrame(go);
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    root.classList.add('ready');
+  }
+</script>
+<style>
+  .road { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 28px clamp(24px, 4vw, 60px); align-items: center; margin-top: 32px; }
+  .map { position: relative; background: #dbe9c9; border-radius: 14px; overflow: hidden; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map .parts { position: absolute; width: 0; height: 0; }
+  .map .tall { display: none; }
+  .river { fill: none; stroke: #8cc5bd; stroke-width: 62; } .shine { fill: none; stroke: #b9dfd8; stroke-width: 4; stroke-dasharray: 26 34; stroke-linecap: round; }
+  .verge { fill: none; stroke: #c4d8a8; stroke-width: 50; } .deck { fill: none; stroke: #f6ecd6; stroke-width: 54; } .tar { fill: none; stroke: #4b5a52; stroke-width: 36; } .dash { fill: none; stroke: #fdd835; stroke-width: 3; stroke-dasharray: 14 14; }
+  .k, .v, .w, .p, .c, .n { fill: none; stroke: #12372a; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .t { stroke-width: 2; } .v { stroke: #cfe6b4; stroke-width: 2.5; } .v.o { stroke: #12372a; stroke-width: 3; } .w { stroke: #5fa79d; } .p { stroke: #12372a; stroke-width: 7; } .c { stroke: #d9a400; stroke-width: 5; } .n { stroke: #2f6b3f; stroke-width: 6; }
+  .d { fill: #12372a; } .g { fill: #79a948; } .y { fill: #fdd835; stroke: #12372a; stroke-width: 2; stroke-linejoin: round; } .s { fill: #f6ecd6; stroke: #12372a; stroke-width: 2; } .p2 { fill: #cdbb9c; stroke: #12372a; stroke-width: 2; }
+  button { position: absolute; left: var(--x0); top: var(--y0); width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: #12372a; color: #fff; font: 600 22px/1 var(--head); cursor: pointer; }
+  button span { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); padding: 4px 9px 5px; border-radius: 5px; background: #fff; color: var(--ink); font-size: 17px; white-space: nowrap; }
+  button:hover { background: var(--green); }
+  button[aria-expanded='true'] { background: var(--sun); color: var(--ink); border-color: #12372a; }
+  button[aria-expanded='true'] span { background: #12372a; color: #fff; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
+  li { border-top: 5px solid var(--sun); padding-top: 18px; }
+  li p { margin-bottom: 12px; } .stage { color: var(--green); font-weight: 600; } h3 { font-size: clamp(25px, 2.4vw, 32px); margin-bottom: 10px; } .eg { color: var(--soft); font-size: 17px; }
+  /* Every text takes the same cell, so the page does not jump when another is chosen. */
+  .ready li { grid-area: 1 / 1; } .ready li:not(.on) { visibility: hidden; }
+  .road:not(.ready) button { pointer-events: none; }
+  @media (max-width: 1000px) { .road { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) {
+    .map .wide { display: none; } .map .tall { display: block; }
+    button { left: var(--x1); top: var(--y1); width: 48px; height: 48px; margin: -24px 0 0 -24px; } button span { top: 46px; }
+  }
+</style>

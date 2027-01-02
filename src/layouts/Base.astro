@@ -51,7 +51,7 @@ const card = new URL(url('/share.jpg'), Astro.site);
           <p class="soft">{site.tagline}.</p>
         </div>
         <ul>{nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}</ul>
-        <p>{site.contactName}<br /><a href={mailto('Eco-Structure Design')}>{site.email}</a></p>
+        <p><a href={url('/contact')}>Contact us</a><br /><a href={mailto('Eco-Structure Design')}>Email us</a></p>
       </div>
     </footer>
     <script>

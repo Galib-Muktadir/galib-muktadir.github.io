@@ -3,14 +3,14 @@ import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import TopicDrawings from '../components/TopicDrawings.astro';
 import { captions } from '../lib/drawings';
-import { mailto, site } from '../lib/site';
+import { mailto } from '../lib/site';
 const topics = await Promise.all(
   (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order).map(async (t) => ({ id: t.id, ...t.data, Content: (await render(t)).Content })),
 );
 const levels = ['All levels', 'Undergraduate', 'Postgraduate'];
 ---
 <Base title="Open topics" description="Open research topics in bridge engineering for undergraduate and postgraduate theses, each with a plan, duration and full proposal.">
-  <div class="pagehead"><div class="wrap"><h1>Open topics for future research</h1><p class="lead">Open a topic to read the problem, the plan and the full proposal. To join, email {site.contactName} with your CV and the topic you would like to work on.</p></div></div>
+  <div class="pagehead"><div class="wrap"><h1>Open topics for future research</h1><p class="lead">Open a topic to read the problem, the plan and the full proposal. To join, <a href={mailto('Joining Eco-Structure Design')}>email us</a> with your CV and the topic you would like to work on.</p></div></div>
   <section class="band">
     <div class="wrap">
       <div class="filter" role="group" aria-label="Filter by level">
@@ -38,7 +38,7 @@ const levels = ['All levels', 'Undergraduate', 'Postgraduate'];
   <section class="band dark">
     <div class="wrap join">
       <h2>How to join</h2>
-      <div><p class="lead">Interested in one of these topics? Email {site.contactName} at <a href={mailto('Joining Eco-Structure Design')}>{site.email}</a> with your CV and the topic you would like to work on.</p></div>
+      <div><p class="lead">Interested in one of these topics? <a href={mailto('Joining Eco-Structure Design')}>Email us</a> with your CV and the topic you would like to work on.</p></div>
     </div>
   </section>
 </Base>
